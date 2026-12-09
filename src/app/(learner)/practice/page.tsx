@@ -1,7 +1,6 @@
-import React from "react";
+import PracticePageContent from "@/components/practice/PracticePageContent";
+import { practiceData } from "@/data/practiceData";
 
-function Practice() {
-  return <div className="text-display-1 text-primary-default">Practice</div>;
+export default function Practice() {
+  return <PracticePageContent data={practiceData} />;
 }
-
-export default Practice;
