@@ -1,228 +1,417 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
+import { Alert } from "@/components/ui/Alert";
+import { Badge } from "@/components/ui/Badge";
+import { Breadcrumbs } from "@/components/ui/BreadCrumbs";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Checkbox } from "@/components/ui/Checkbox";
+import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
+import Dialog from "@/components/ui/Dialog";
+import { InputField } from "@/components/ui/InputField";
+import { LessonButton } from "@/components/ui/LessonButton";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+import { ProgressTracker } from "@/components/ui/ProgressTracker";
+import { RadioButton } from "@/components/ui/RadioButton";
+import { SelectField } from "@/components/ui/SelectField";
+import { Stepper } from "@/components/ui/Stepper";
+import { SwitchButton } from "@/components/ui/SwitchButton";
+import Tooltip from "@/components/ui/ToolTip";
+import { ArrowRight, Search, House, BookOpen, Code2, ChevronDown } from "lucide-react";
 import Image from "next/image";
-import {
-  Bot,
-  TrendingUp,
-  FileText,
-  Pencil,
-  Lightbulb,
-  Megaphone,
-  BookOpen,
-} from "lucide-react";
+import DialogConfirmation from "@/components/ui/DialogConfirmation";
+import Link from "next/link";
+
+const options = [
+  { label: "Select Option 1", value: "option-1" },
+  { label: "Select Option 2", value: "option-2" },
+  { label: "Select Option 3", value: "option-3" },
+];
+
+interface Material {
+  name: string;
+  category: string;
+  level: string;
+  duration: string;
+  status: string;
+}
+
+const materials: Material[] = [
+  {
+    name: "Pengenalan Algoritma",
+    category: "Algoritma",
+    level: "Pemula",
+    duration: "15 menit",
+    status: "Selesai",
+  },
+  {
+    name: "Struktur Percabangan",
+    category: "Algoritma",
+    level: "Menengah",
+    duration: "20 menit",
+    status: "Belum selesai",
+  },
+  {
+    name: "Variabel dan Tipe Data",
+    category: "Bahasa Pemrograman",
+    level: "Pemula",
+    duration: "10 menit",
+    status: "Selesai",
+  },
+];
+
+const columns: DataTableColumn<Material>[] = [
+  {
+    key: "name",
+    header: "Nama Materi",
+    rowHeader: true,
+    width: "30%",
+  },
+  {
+    key: "category",
+    header: "Kategori",
+  },
+  {
+    key: "level",
+    header: "Tingkat",
+  },
+  {
+    key: "duration",
+    header: "Durasi",
+  },
+  {
+    key: "status",
+    header: "Status",
+  },
+];
+
+export default function Home() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [input, setInput] = useState("");
+
+  const handleConfirm = () => {
+    console.log("Input:", input);
+    setIsOpen(false);
+  };
+
+  const handleDelete = () => {
+    // Jalankan proses penghapusan di sini.
+    console.log("Materi dihapus");
+    setIsOpen(false);
+  };
+
+  const [isSaving, setIsSaving] = useState(false);
+  const [message, setMessage] = useState("");
+
+  // Membuka dialog konfirmasi.
+  const handleOpenDialog = () => {
+    setMessage("");
+    setIsOpen(true);
+  };
+
+  // Membatalkan dan menutup dialog.
+  const handleCloseDialog = () => {
+    if (isSaving) return;
+
+    setIsOpen(false);
+  };
+
+  // Menjalankan proses ketika tombol Simpan ditekan.
+
+  const handleSubmit = async () => {
+    if (isSaving) return;
+
+    setIsSaving(true);
+    setMessage("");
+
+    try {
+      // Simulasi proses penyimpanan selama 1 detik.
+      // Ganti bagian ini dengan request API sebenarnya.
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      setMessage("Perubahan berhasil disimpan.");
+      setIsOpen(false);
+    } catch {
+      setMessage("Gagal menyimpan perubahan. Silakan coba lagi.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-white font-sans flex flex-col selection:bg-primary-default selection:text-white">
-      {/* ========================================================= */}
-      {/* NAVIGATION / NAVBAR                                       */}
-      {/* ========================================================= */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-neutral-100">
-        <div className="max-w-7xl mx-auto px-6 sm:px-10 h-20 flex items-center justify-between">
-          {/* Brand Logo */}
-          <Link href="/" className="flex items-center">
-            <Image
-              src="/images/logo-aizone.png"
-              alt="AIZONE - Learning AI Concepts"
-              width={160}
-              height={48}
-              priority
-              className="h-10 sm:h-11 w-auto object-contain"
-            />
-          </Link>
+    <div className="flex flex-col flex-1 p-20 gap-8 bg-zinc-50 font-sans ">
+      <Link href="/dashboard" className="inline-flex items-center justify-center rounded-lg bg-[#277BC0] px-6 py-3 font-medium text-white transition-colors hover:bg-[#2370AF]">
+        Masuk ke Halaman Learner
+      </Link>
 
-          {/* Navigation Links */}
-          <nav className="hidden md:flex items-center gap-10">
-            <a
-              href="#beranda"
-              className="text-[#4B5563] hover:text-[#1F3F8A] text-[15px] font-medium transition-colors"
-            >
-              Beranda
-            </a>
-            <a
-              href="#fitur"
-              className="text-[#4B5563] hover:text-[#1F3F8A] text-[15px] font-medium transition-colors"
-            >
-              Fitur
-            </a>
-            <a
-              href="#tentang-kami"
-              className="text-[#4B5563] hover:text-[#1F3F8A] text-[15px] font-medium transition-colors"
-            >
-              Tentang Kami
-            </a>
-          </nav>
+      <p className="text-display-1 text-primary-default">halo dunia</p>
+      <div className="flex gap-4">
+        <Button variant="primary" rightIcon={<ArrowRight size={16} />}>
+          Lanjutkan
+        </Button>
+        <Button variant="success" rightIcon={<ArrowRight size={16} />}>
+          Lanjutkan
+        </Button>
+        <Button variant="warning" rightIcon={<ArrowRight size={16} />}>
+          Lanjutkan
+        </Button>
+        <Button variant="error" rightIcon={<ArrowRight size={16} />}>
+          Lanjutkan
+        </Button>
+        <Button variant="success-outline" rightIcon={<ArrowRight size={16} />}>
+          Lanjutkan
+        </Button>
+      </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-3">
-            <Link href="/dashboard">
-              <button
-                type="button"
-                className="px-5 py-2 text-sm font-semibold rounded-xl border border-neutral-300 text-neutral-700 bg-neutral-50/70 hover:bg-neutral-100 transition-colors cursor-pointer"
-              >
-                Log In
-              </button>
-            </Link>
-            <Link href="/dashboard">
-              <button
-                type="button"
-                className="px-6 py-2 text-sm font-semibold rounded-xl text-white bg-[#277BC0] hover:bg-[#2370AF] shadow-sm transition-colors cursor-pointer"
-              >
-                Sign Up
-              </button>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <div className="flex items-center gap-4">
+        <Checkbox variant="primary" size="sm" aria-label="Small checkbox" defaultChecked />
+        <Checkbox variant="success" size="sm" aria-label="Medium checkbox" />
+        <Checkbox variant="error" size="lg" aria-label="Small checkbox" />
+      </div>
+      <div className="flex items-center gap-4">
+        <RadioButton name="primary" value="1" variant="primary" size="md" />
+        <RadioButton name="success" value="1" variant="success" size="md" />
+        <RadioButton name="error" value="1" variant="error" size="md" />
+        <RadioButton name="warning" value="1" variant="warning" size="md" />
+        <RadioButton name="disabled" value="1" variant="disabled" size="md" />
+      </div>
 
-      {/* ========================================================= */}
-      {/* HERO SECTION                                              */}
-      {/* ========================================================= */}
-      <section id="beranda" className="px-4 sm:px-6 md:px-10 pt-2 pb-16 max-w-[1440px] mx-auto w-full">
-        <div className="bg-[#184674] rounded-[48px] md:rounded-[60px] pt-16 sm:pt-20 md:pt-24 px-4 sm:px-8 text-center text-white shadow-xl relative overflow-visible">
-          {/* Main Headline */}
-          <h1 className="text-3xl sm:text-4xl md:text-[52px] md:leading-[1.18] font-bold tracking-tight text-white max-w-4xl mx-auto">
-            Belajar{" "}
-            <span className="text-[#FFB200]">Koding &amp; Kecerdasan</span>
-            <br />
-            <span className="text-[#FFB200]">Artifisial</span> dengan Cara Baru
-            yang
-            <br />
-            Lebih Seru
-          </h1>
+      <Card padding={24} color="#F0F1F3" border={true} shadow>
+        <h2 className="text-heading font-semibold">Studi Kasus</h2>
+        <p className="mt-2 text-paragraph">Selesaikan studi kasus setelah mempelajari materi.</p>
+      </Card>
 
-          {/* Subtitle */}
-          <p className="mt-6 text-white/90 text-sm sm:text-base md:text-[17px] max-w-2xl mx-auto leading-relaxed font-normal">
-            Kabiru menyajikan pembelajaran koding dan kecerdasan artifisial
-            secara bertahap dan terstruktur, dilengkapi latihan interaktif,
-            gamifikasi, dan asisten AI yang mendampingi proses belajar di setiap
-            tahap.
-          </p>
+      <InputField requiredMark label="Cari materi" placeholder="Cari..." icon={<Search size={18} />} iconPosition="left" />
+      <InputField label="Nama materi" state="error" defaultValue="$#@!" errorMessage="Error message" />
+      <InputField label="Nama materi" state="disabled" placeholder="Input tidak tersedia" />
 
-          {/* CTA Button */}
-          <div className="mt-8 flex justify-center">
-            <Link href="/dashboard">
-              <button
-                type="button"
-                className="px-8 py-3.5 rounded-2xl font-bold text-white bg-[#FF9F00] hover:bg-[#F59500] shadow-[0_4px_14px_rgba(255,159,0,0.35)] transition-all hover:brightness-105 active:translate-y-0.5 text-base cursor-pointer"
-              >
-                Coba Sekarang
-              </button>
-            </Link>
-          </div>
+      <SelectField label="SelectTextField" requiredMark placeholder="Select Text" groupLabel="LabelTextField" options={options} />
 
-          {/* Floating Dashboard Preview Card (Overlapping Bottom) */}
-          <div className="mt-7 sm:mt-8 max-w-5xl mx-auto -mb-48 sm:-mb-64 md:-mb-[320px] relative z-20 px-2 sm:px-4">
-            <div className="rounded-2xl md:rounded-[32px] shadow-[0_25px_65px_-12px_rgba(0,0,0,0.25)] overflow-hidden border border-neutral-100 bg-white">
-              <Image
-                src="/images/dashboard-preview.png"
-                alt="Preview Dashboard Kabiru - AIZONE"
-                width={1024}
-                height={635}
-                className="w-full h-auto block"
-                priority
-              />
-            </div>
-          </div>
-        </div>
-      </section>
+      <SelectField label="Kategori Materi" placeholder="Pilihan tidak tersedia" options={options} disabled />
 
-      {/* ========================================================= */}
-      {/* SECTION 2: MENGAPA KABIRU COCOK                           */}
-      {/* ========================================================= */}
-      <section id="fitur" className="pt-56 sm:pt-72 md:pt-96 pb-16 sm:pb-24 max-w-6xl mx-auto px-4 sm:px-6 w-full">
-        {/* Two-column Header */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-12 items-start mb-12 sm:mb-16">
-          <div className="md:col-span-7">
-            <h2 className="text-3xl sm:text-4xl md:text-[44px] font-bold text-neutral-900 leading-[1.2] tracking-tight">
-              Mengapa <span className="text-[#277BC0]">Kabiru</span>
-              <br />
-              Cocok untuk Belajar
-              <br />
-              Koding dan KA
-            </h2>
-          </div>
-          <div className="md:col-span-5 pt-2">
-            <p className="text-neutral-600 text-sm sm:text-base leading-relaxed">
-              Kabiru dirancang untuk kamu yang ingin belajar koding dan AI secara
-              bertahap, ringan, dan konsisten tanpa harus membaca materi panjang.
-            </p>
-          </div>
-        </div>
+      <SelectField label="Ukuran kecil" options={options} selectSize="sm" />
 
-        {/* 4 Feature Cards (2x2 Grid) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-          {/* Card 1 */}
-          <div className="bg-[#ECF3F9] rounded-[28px] md:rounded-[32px] p-8 sm:p-10 flex flex-col items-start transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
-            <div className="w-14 h-14 rounded-full bg-[#277BC0] flex items-center justify-center text-amber-300 shadow-md shadow-[#277BC0]/20">
-              <FileText size={26} className="text-amber-300 fill-amber-300/30" />
-            </div>
-            <h3 className="mt-6 text-xl font-bold text-neutral-900">
-              Microlearning yang Ringkas
-            </h3>
-            <p className="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed">
-              Materi disajikan dalam potongan kecil dan fokus, sehingga mudah dipahami dan tidak melelahkan.
-            </p>
-          </div>
+      <SelectField label="Ukuran sedang" options={options} selectSize="md" />
 
-          {/* Card 2 */}
-          <div className="bg-[#ECF3F9] rounded-[28px] md:rounded-[32px] p-8 sm:p-10 flex flex-col items-start transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
-            <div className="w-14 h-14 rounded-full bg-[#277BC0] flex items-center justify-center text-amber-300 shadow-md shadow-[#277BC0]/20">
-              <Pencil size={24} className="text-amber-300 fill-amber-300/20" />
-            </div>
-            <h3 className="mt-6 text-xl font-bold text-neutral-900">
-              Drill &amp; Practice di Setiap Unit
-            </h3>
-            <p className="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed">
-              Setelah mini teori, kamu langsung mengerjakan latihan untuk memperkuat pemahaman.
-            </p>
-          </div>
+      <SelectField label="Ukuran besar" options={options} selectSize="lg" />
 
-          {/* Card 3 */}
-          <div className="bg-[#ECF3F9] rounded-[28px] md:rounded-[32px] p-8 sm:p-10 flex flex-col items-start transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
-            <div className="w-14 h-14 rounded-full bg-[#277BC0] flex items-center justify-center text-amber-300 shadow-md shadow-[#277BC0]/20">
-              <Lightbulb size={26} className="text-amber-300 fill-amber-300/40" />
-            </div>
-            <h3 className="mt-6 text-xl font-bold text-neutral-900">
-              Beragam Tipe Soal Interaktif
-            </h3>
-            <p className="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed">
-              Pilihan ganda, drag &amp; drop, sorting, dan fill in the blank untuk menjaga proses belajar tetap aktif dan tidak membosankan.
-            </p>
-          </div>
+      <div className="flex items-center gap-4">
+        <SwitchButton size="sm" variant="basic" aria-label="Switch basic" />
 
-          {/* Card 4 */}
-          <div className="bg-[#ECF3F9] rounded-[28px] md:rounded-[32px] p-8 sm:p-10 flex flex-col items-start transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
-            <div className="w-14 h-14 rounded-full bg-[#277BC0] flex items-center justify-center text-amber-300 shadow-md shadow-[#277BC0]/20">
-              <Bot size={26} className="text-amber-300" />
-            </div>
-            <h3 className="mt-6 text-xl font-bold text-neutral-900">
-              Asisten AI Siap Membantu
-            </h3>
-            <p className="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed">
-              Asisten AI membantumu memahami konsep, mencari kesalahan kode, dan memberi saran belajar sesuai kebutuhanmu.
-            </p>
-          </div>
-        </div>
-      </section>
+        <SwitchButton size="md" variant="primary" defaultChecked aria-label="Switch primary" />
 
-      {/* ========================================================= */}
-      {/* SECTION 3: PENGALAMAN BELAJAR (ZIG-ZAG ROWS)               */}
-      {/* ========================================================= */}
-      <section id="pengalaman-belajar" className="py-20 sm:py-28 max-w-6xl mx-auto px-4 sm:px-6 w-full">
-        {/* Centered Heading */}
-        <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-24">
-          <h2 className="text-3xl sm:text-4xl md:text-[42px] font-bold text-neutral-900 leading-tight">
-            <span className="text-[#277BC0]">Pengalaman Belajar</span> Lebih
-            Efektif,
-            <br />
-            Terarah, dan Menyenangkan
-          </h2>
-          <p className="text-neutral-600 text-sm sm:text-base mt-4 max-w-2xl mx-auto leading-relaxed">
-            Kabiru menggabungkan pembelajaran terstruktur, gamifikasi, dan
-            kecerdasan artifisial untuk menciptakan pengalaman belajar yang
-            relevan dengan kebutuhan masa kini.
+        <SwitchButton size="lg" variant="success" defaultChecked aria-label="Switch success" />
+      </div>
+      <div className="flex flex-col gap-6">
+        <ProgressBar variant="primary" value={80} detail="4/6" />
+        <ProgressBar variant="success" size="md" value={60} detail="3/5" />
+        <ProgressBar variant="error" size="lg" value={40} detail="2/5" />
+        <ProgressBar loading size="lg" />
+        <ProgressBar variant="skeleton" size="lg" />
+      </div>
+
+      <Breadcrumbs items={[{ label: "First Item", href: "/first" }, { label: "Second Item", href: "/second" }, { label: "Third Item" }]} />
+      <Breadcrumbs
+        showIcons
+        items={[
+          { label: "Beranda", href: "/", icon: House },
+          { label: "Practice", href: "/practice", icon: BookOpen },
+          { label: "Algoritma", icon: Code2 },
+        ]}
+      />
+      <Breadcrumbs
+        withBackground
+        highlightCurrentBackground
+        background="white"
+        currentBackground="gray-200"
+        items={[{ label: "Beranda", href: "/" }, { label: "Practice", href: "/practice" }, { label: "Algoritma" }]}
+      />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <ProgressTracker value={0} variant="pie" />
+        <ProgressTracker value={25} variant="pie" />
+        <ProgressTracker value={50} variant="pie" />
+        <ProgressTracker value={75} variant="pie" />
+        <ProgressTracker value={100} variant="pie" />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <ProgressTracker size={120} ringWidth={12} value={0} variant="donut" />
+        <ProgressTracker value={25} variant="donut" />
+        <ProgressTracker value={50} variant="donut" />
+        <ProgressTracker value={75} variant="donut" />
+        <ProgressTracker value={100} variant="donut" />
+      </div>
+
+      <DataTable columns={columns} data={materials} caption="Daftar materi pembelajaran" borderRadius="lg" />
+
+      <DataTable
+        columns={columns}
+        data={materials}
+        caption="Daftar materi pembelajaran"
+        borderRadius="lg"
+        headingBackground="var(--color-primary-default)"
+        headingTextColor="#FFFFFF"
+        rowBackground="var(--color-white)"
+        borderColor="var(--color-neutral-100)"
+        headerIcon={ChevronDown}
+        // showHeaderIcons={false}
+      />
+
+      <div className="mx-auto w-full max-w-210 p-8">
+        <Stepper totalSteps={10} />
+      </div>
+
+      <Stepper totalSteps={5} defaultValue={2} activeColor="#277BC0" inactiveColor="#E5E5E5" navSize={24} trackHeight={8} trackGap={12} navGap={20} trackRadius="9999px" />
+
+      <div className="flex flex-wrap items-center gap-3">
+        {/* Solid */}
+        <Badge color="primary">Primary</Badge>
+        <Badge color="accent">Accent</Badge>
+        <Badge color="success">Success</Badge>
+        <Badge color="error">Error</Badge>
+        <Badge color="warning">Warning</Badge>
+        <Badge color="disabled">Disabled</Badge>
+
+        {/* Outline */}
+        <Badge size="md" color="primary-outline">
+          Primary
+        </Badge>
+        <Badge size="lg" color="accent-outline">
+          Accent
+        </Badge>
+        <Badge size="lg" color="success-outline">
+          Success
+        </Badge>
+        <Badge size="lg" color="error-outline">
+          Error
+        </Badge>
+        <Badge size="lg" color="warning-outline">
+          Warning
+        </Badge>
+        <Badge size="lg" color="disabled-outline">
+          Disabled
+        </Badge>
+      </div>
+
+      <div className="inline-flex flex-col gap-8  p-5">
+        <Alert variant="success" title="Lorem ipsum" description="lorem ipsum" />
+
+        <Alert variant="fail" title="Lorem ipsum" description="lorem ipsum" />
+
+        <Alert variant="warning" title="Lorem ipsum" description="lorem ipsum" />
+
+        <Alert variant="help" title="Lorem ipsum" description="lorem ipsum" />
+
+        <Alert
+          variant="success"
+          title="Materi berhasil disimpan"
+          description="Perubahan Anda sudah tersimpan."
+          width="320px"
+          minHeight="80px"
+          backgroundColor="#E6F8F2"
+          textColor="#008559"
+          borderColor="#008559"
+          borderRadius="16px"
+          padding="16px"
+          gap="12px"
+          iconSize={28}
+          titleSize={14}
+          descriptionSize={12}
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-12 p-6">
+        <LessonButton status="done" ariaLabel="Pelajaran 1 selesai" onClick={() => console.log("Buka pelajaran 1")} />
+
+        <LessonButton status="current" number={0} ariaLabel="Pelajaran 2, saat ini" onClick={() => console.log("Buka pelajaran 2")} />
+
+        <LessonButton status="locked" ariaLabel="Pelajaran 3 terkunci" />
+
+        <LessonButton status="skeleton" />
+      </div>
+
+      <div className="flex gap-4">
+        <Tooltip content="Tooltips">
+          <button className="rounded-lg bg-primary-default px-4 py-2 text-white">Hover saya</button>
+        </Tooltip>
+
+        <Tooltip content="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua." placement="top" theme="default" size="big">
+          <button className="rounded-lg bg-primary-default px-4 py-2 text-white">Informasi</button>
+        </Tooltip>
+
+        <Tooltip content="Keterangan tambahan untuk elemen ini." placement="bottom" theme="light" size="small">
+          <button className="rounded-lg border border-primary-default px-4 py-2 text-primary-default">Lihat keterangan</button>
+        </Tooltip>
+      </div>
+
+      <button type="button" onClick={() => setIsOpen(true)} className="w-100 rounded-lg bg-primary-default px-4 py-2 text-white">
+        Buka Dialog
+      </button>
+
+      {/* <Dialog
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        onConfirm={handleConfirm}
+        title="Lorem Ipsum"
+        description="lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum"
+        showInput
+        inputPlaceholder="Input Text"
+        inputValue={input}
+        onInputChange={setInput}
+        cancelText="Batal"
+        confirmText="Ya"
+      /> */}
+
+      <button onClick={() => setIsOpen(true)} className="bg-primary-default text-white">
+        Hapus Materi
+      </button>
+
+      {/* <DialogConfirmation
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        onConfirm={handleDelete}
+        title="Hapus Materi?"
+        description="Apakah kamu yakin ingin menghapus materi ini?"
+        cancelText="Batal"
+        confirmText="Ya"
+      /> */}
+
+      {/* <DialogConfirmation
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        onConfirm={() => setIsOpen(false)}
+        title="Jawaban Berhasil Dikirim"
+        description="Jawabanmu sudah tersimpan. Kamu dapat melanjutkan ke tahap berikutnya."
+        showCancelButton={false}
+        confirmText="Mengerti"
+      /> */}
+
+      {/* <DialogConfirmation
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        onConfirm={handleDelete}
+        title="Hapus Studi Kasus?"
+        description="Tindakan ini akan menghapus studi kasus yang dipilih."
+        variant="danger"
+        cancelText="Jangan Hapus"
+        confirmText="Hapus"
+      /> */}
+
+      <div className="mx-auto max-w-xl rounded-xl bg-white p-6 shadow-sm">
+        <h1 className="mb-2 text-xl font-semibold text-zinc-700">Demo Dialog Confirmation</h1>
+
+        <p className="mb-6 text-sm text-gray-500">Contoh penggunaan dialog konfirmasi untuk menyimpan perubahan.</p>
+
+        <button type="button" onClick={handleOpenDialog} className="rounded-lg bg-primary-default px-5 py-3 text-sm font-semibold text-white transition-colors hover:opacity-90">
+          Simpan Perubahan
+        </button>
+
+        {message && (
+          <p role="status" className="mt-4 text-sm text-gray-700">
+            {message}
           </p>
         </div>
 
