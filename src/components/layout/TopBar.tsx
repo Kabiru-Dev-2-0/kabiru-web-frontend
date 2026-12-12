@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import { Encode_Sans, Roboto_Condensed } from "next/font/google";
 import { ChevronDown } from "lucide-react";
+import { useLearnerProfile } from "@/components/auth/LearnerAuthGuard";
 
 const encodeSans = Encode_Sans({
   subsets: ["latin"],
@@ -15,10 +18,11 @@ const robotoCondensed = Roboto_Condensed({
 });
 
 export default function TopBar() {
-  // Data sementara untuk tampilan TopBar.
-  // Nantinya dapat diganti dengan data dari API.
+  const profile = useLearnerProfile();
+
   const user = {
-    name: "Annisa Isnaini Tsaniya",
+    name: profile?.fullName || profile?.username || "Pelajar Kabiru",
+    avatar: profile?.avatarUrl || "/icons/avatars/avatar-default.png",
     rank: "Pemula",
     exp: 0,
     streak: "-",
@@ -101,7 +105,7 @@ export default function TopBar() {
         {/* Avatar dan chevron */}
         <span className="flex items-center gap-2">
           <Image
-            src="/icons/avatar.svg"
+            src={user.avatar}
             alt="Avatar pengguna"
             width={40}
             height={40}

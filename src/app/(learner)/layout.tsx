@@ -1,5 +1,6 @@
 import Sidebar from "@/components/layout/Sidebar";
 import TopBar from "@/components/layout/TopBar";
+import { LearnerAuthGuard } from "@/components/auth/LearnerAuthGuard";
 
 export default function LearnerLayout({
   children,
@@ -7,18 +8,20 @@ export default function LearnerLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen bg-white">
-      {/* Sidebar di sebelah kiri */}
-      <Sidebar />
+    <LearnerAuthGuard>
+      <div className="flex min-h-screen bg-white">
+        {/* Sidebar di sebelah kiri */}
+        <Sidebar />
 
-      {/* Area utama di sebelah kanan */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* TopBar berada di luar main dan tanpa padding konten */}
-        <TopBar />
+        {/* Area utama di sebelah kanan */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* TopBar berada di luar main dan tanpa padding konten */}
+          <TopBar />
 
-        {/* Konten halaman dengan padding 20px */}
-        <main className="min-w-0 flex-1 p-10">{children}</main>
+          {/* Konten halaman dengan padding 20px */}
+          <main className="min-w-0 flex-1 p-10">{children}</main>
+        </div>
       </div>
-    </div>
+    </LearnerAuthGuard>
   );
 }

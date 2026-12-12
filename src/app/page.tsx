@@ -56,7 +56,7 @@ export default function LandingPage() {
 
           {/* Action Buttons */}
           <div className="flex items-center gap-3">
-            <Link href="/dashboard">
+            <Link href="/login">
               <button
                 type="button"
                 className="px-5 py-2 text-sm font-semibold rounded-xl border border-neutral-300 text-neutral-700 bg-neutral-50/70 hover:bg-neutral-100 transition-colors cursor-pointer"
@@ -64,7 +64,7 @@ export default function LandingPage() {
                 Log In
               </button>
             </Link>
-            <Link href="/dashboard">
+            <Link href="/register">
               <button
                 type="button"
                 className="px-6 py-2 text-sm font-semibold rounded-xl text-white bg-[#277BC0] hover:bg-[#2370AF] shadow-sm transition-colors cursor-pointer"

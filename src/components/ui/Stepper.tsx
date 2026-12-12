@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 type StepperProps = {
   /** Jumlah step yang ditampilkan */
@@ -21,6 +21,15 @@ type StepperProps = {
 
   /** Warna track nonaktif */
   inactiveColor?: string;
+
+  /** Jika true, semua step <= currentStep diisi warna aktif */
+  fillCompleted?: boolean;
+
+  /** Variasi icon tombol navigasi */
+  navVariant?: "arrow" | "chevron";
+
+  /** Batas maksimum index step yang bisa diklik (default: totalSteps - 1) */
+  maxClickableStep?: number;
 
   /** Ukuran tombol navigasi */
   navSize?: number;
@@ -51,6 +60,9 @@ export function Stepper({
   onChange,
   activeColor = "#3674B5",
   inactiveColor = "#E4E4E7",
+  fillCompleted = false,
+  navVariant = "arrow",
+  maxClickableStep,
   navSize = 32,
   trackHeight = 10,
   trackGap = 10,
@@ -67,9 +79,14 @@ export function Stepper({
     0,
     Math.min(totalSteps - 1, isControlled ? value : internalStep),
   );
+  const maxAllowed = Math.max(
+    0,
+    Math.min(totalSteps - 1, maxClickableStep ?? totalSteps - 1),
+  );
 
   const goToStep = (step: number) => {
-    const nextStep = Math.max(0, Math.min(totalSteps - 1, step));
+    const nextStep = Math.max(0, Math.min(maxAllowed, step));
+    if (nextStep === currentStep && isControlled) return;
 
     if (!isControlled) {
       setInternalStep(nextStep);
@@ -81,6 +98,9 @@ export function Stepper({
   if (totalSteps < 1) {
     return null;
   }
+
+  const PrevIcon = navVariant === "chevron" ? ChevronLeft : ArrowLeft;
+  const NextIcon = navVariant === "chevron" ? ChevronRight : ArrowRight;
 
   return (
     <nav
@@ -94,14 +114,14 @@ export function Stepper({
         aria-label="Previous step"
         onClick={() => goToStep(currentStep - 1)}
         disabled={currentStep === 0}
-        className="flex shrink-0 items-center justify-center border-0 bg-transparent p-0 transition-opacity disabled:cursor-default disabled:opacity-40"
+        className="flex shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 transition-opacity disabled:cursor-default disabled:opacity-40"
         style={{
           width: navSize,
           height: navSize,
           color: activeColor,
         }}
       >
-        <ArrowLeft aria-hidden="true" size={navSize} strokeWidth={1.8} />
+        <PrevIcon aria-hidden="true" size={navSize} strokeWidth={1.8} />
       </button>
 
       {/* Kumpulan track step */}
@@ -113,18 +133,21 @@ export function Stepper({
         }}
       >
         {Array.from({ length: totalSteps }, (_, index) => {
-          const isActive = index === currentStep;
+          const isCurrent = index === currentStep;
+          const isFilled = fillCompleted ? index <= currentStep : isCurrent;
+          const isClickable = index <= maxAllowed;
 
           return (
             <button
               key={index}
               type="button"
               aria-label={`Step ${index + 1}`}
-              aria-current={isActive ? "step" : undefined}
+              aria-current={isCurrent ? "step" : undefined}
+              disabled={!isClickable}
               onClick={() => goToStep(index)}
-              className="h-full min-w-0 flex-1 shrink-0 cursor-pointer border-0 p-0 transition-colors duration-150 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="h-full min-w-0 flex-1 shrink-0 cursor-pointer border-0 p-0 transition-colors duration-150 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default"
               style={{
-                backgroundColor: isActive ? activeColor : inactiveColor,
+                backgroundColor: isFilled ? activeColor : inactiveColor,
                 borderRadius: trackRadius,
                 outlineColor: activeColor,
               }}
@@ -138,15 +161,15 @@ export function Stepper({
         type="button"
         aria-label="Next step"
         onClick={() => goToStep(currentStep + 1)}
-        disabled={currentStep === totalSteps - 1}
-        className="flex shrink-0 items-center justify-center border-0 bg-transparent p-0 transition-opacity disabled:cursor-default disabled:opacity-40"
+        disabled={currentStep >= maxAllowed}
+        className="flex shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 transition-opacity disabled:cursor-default disabled:opacity-40"
         style={{
           width: navSize,
           height: navSize,
           color: activeColor,
         }}
       >
-        <ArrowRight aria-hidden="true" size={navSize} strokeWidth={1.8} />
+        <NextIcon aria-hidden="true" size={navSize} strokeWidth={1.8} />
       </button>
     </nav>
   );
