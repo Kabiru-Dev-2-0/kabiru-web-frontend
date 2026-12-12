@@ -9,12 +9,19 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
     "highlight.js": "^11.12.0",
     "lucide-react": "^1.61.0",
+    "monaco-editor": "^0.58.0",
     "next": "16.4.2",
+    "pyodide": "^314.0.8",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-is": "^19.3.1",
     "react-markdown": "^10.1.0",
+    "recharts": "^3.11.3",
     "rehype-highlight": "^7.0.2",
     "remark-gfm": "^4.0.1"
   },
