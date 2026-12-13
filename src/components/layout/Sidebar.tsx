@@ -5,6 +5,11 @@ import { usePathname } from "next/navigation";
 
 const mainMenus = [
   {
+    label: "Example",
+    href: "/example",
+    icon: "/icons/belajar.svg",
+  },
+  {
     label: "Dashboard",
     href: "/dashboard",
     icon: "/icons/dashboard.svg",
