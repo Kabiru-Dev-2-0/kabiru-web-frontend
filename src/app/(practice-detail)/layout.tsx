@@ -9,7 +9,7 @@ interface PracticeDetailLayoutProps {
 export default function PracticeDetailLayout({ children }: PracticeDetailLayoutProps) {
   return (
     <div className="min-h-screen bg-[#FCFDFD]">
-      <div className="fixed top-0 left-0 right-0">
+      <div className="fixed top-0 left-0 right-0 z-40">
         <TopBar />
       </div>
 
