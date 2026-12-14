@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Bot, TrendingUp, FileText, Pencil, Lightbulb, Megaphone, BookOpen } from "lucide-react";
+import {
+  Bot,
+  TrendingUp,
+  FileText,
+  Pencil,
+  Lightbulb,
+  Megaphone,
+  BookOpen,
+} from "lucide-react";
 
 export default function LandingPage() {
   return (
@@ -14,25 +22,41 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-6 sm:px-10 h-20 flex items-center justify-between">
           {/* Brand Logo */}
           <Link href="/" className="flex items-center">
-            <Image src="/images/logo-aizone.png" alt="AIZONE - Learning AI Concepts" width={160} height={48} priority className="h-10 sm:h-11 w-auto object-contain" />
+            <Image
+              src="/images/logo-aizone.png"
+              alt="AIZONE - Learning AI Concepts"
+              width={160}
+              height={48}
+              priority
+              className="h-10 sm:h-11 w-auto object-contain"
+            />
           </Link>
 
           {/* Navigation Links */}
           <nav className="hidden md:flex items-center gap-10">
-            <a href="#beranda" className="text-[#4B5563] hover:text-[#1F3F8A] text-[15px] font-medium transition-colors">
+            <a
+              href="#beranda"
+              className="text-[#4B5563] hover:text-[#1F3F8A] text-[15px] font-medium transition-colors"
+            >
               Beranda
             </a>
-            <a href="#fitur" className="text-[#4B5563] hover:text-[#1F3F8A] text-[15px] font-medium transition-colors">
+            <a
+              href="#fitur"
+              className="text-[#4B5563] hover:text-[#1F3F8A] text-[15px] font-medium transition-colors"
+            >
               Fitur
             </a>
-            <a href="#tentang-kami" className="text-[#4B5563] hover:text-[#1F3F8A] text-[15px] font-medium transition-colors">
+            <a
+              href="#tentang-kami"
+              className="text-[#4B5563] hover:text-[#1F3F8A] text-[15px] font-medium transition-colors"
+            >
               Tentang Kami
             </a>
           </nav>
 
           {/* Action Buttons */}
           <div className="flex items-center gap-3">
-            <Link href="/dashboard">
+            <Link href="/login">
               <button
                 type="button"
                 className="px-5 py-2 text-sm font-semibold rounded-xl border border-neutral-300 text-neutral-700 bg-neutral-50/70 hover:bg-neutral-100 transition-colors cursor-pointer"
@@ -40,8 +64,11 @@ export default function LandingPage() {
                 Log In
               </button>
             </Link>
-            <Link href="/dashboard">
-              <button type="button" className="px-6 py-2 text-sm font-semibold rounded-xl text-white bg-[#277BC0] hover:bg-[#2370AF] shadow-sm transition-colors cursor-pointer">
+            <Link href="/register">
+              <button
+                type="button"
+                className="px-6 py-2 text-sm font-semibold rounded-xl text-white bg-[#277BC0] hover:bg-[#2370AF] shadow-sm transition-colors cursor-pointer"
+              >
                 Sign Up
               </button>
             </Link>
@@ -56,17 +83,21 @@ export default function LandingPage() {
         <div className="bg-[#184674] rounded-[48px] md:rounded-[60px] pt-16 sm:pt-20 md:pt-24 px-4 sm:px-8 text-center text-white shadow-xl relative overflow-visible">
           {/* Main Headline */}
           <h1 className="text-3xl sm:text-4xl md:text-[52px] md:leading-[1.18] font-bold tracking-tight text-white max-w-4xl mx-auto">
-            Belajar <span className="text-[#FFB200]">Koding &amp; Kecerdasan</span>
+            Belajar{" "}
+            <span className="text-[#FFB200]">Koding &amp; Kecerdasan</span>
             <br />
-            <span className="text-[#FFB200]">Artifisial</span> dengan Cara Baru yang
+            <span className="text-[#FFB200]">Artifisial</span> dengan Cara Baru
+            yang
             <br />
             Lebih Seru
           </h1>
 
           {/* Subtitle */}
           <p className="mt-6 text-white/90 text-sm sm:text-base md:text-[17px] max-w-2xl mx-auto leading-relaxed font-normal">
-            Kabiru menyajikan pembelajaran koding dan kecerdasan artifisial secara bertahap dan terstruktur, dilengkapi latihan interaktif, gamifikasi, dan asisten AI yang mendampingi proses belajar
-            di setiap tahap.
+            Kabiru menyajikan pembelajaran koding dan kecerdasan artifisial
+            secara bertahap dan terstruktur, dilengkapi latihan interaktif,
+            gamifikasi, dan asisten AI yang mendampingi proses belajar di setiap
+            tahap.
           </p>
 
           {/* CTA Button */}
@@ -84,7 +115,14 @@ export default function LandingPage() {
           {/* Floating Dashboard Preview Card (Overlapping Bottom) */}
           <div className="mt-7 sm:mt-8 max-w-5xl mx-auto -mb-48 sm:-mb-64 md:-mb-[320px] relative z-20 px-2 sm:px-4">
             <div className="rounded-2xl md:rounded-[32px] shadow-[0_25px_65px_-12px_rgba(0,0,0,0.25)] overflow-hidden border border-neutral-100 bg-white">
-              <Image src="/images/dashboard-preview.png" alt="Preview Dashboard Kabiru - AIZONE" width={1024} height={635} className="w-full h-auto block" priority />
+              <Image
+                src="/images/dashboard-preview.png"
+                alt="Preview Dashboard Kabiru - AIZONE"
+                width={1024}
+                height={635}
+                className="w-full h-auto block"
+                priority
+              />
             </div>
           </div>
         </div>
@@ -107,7 +145,8 @@ export default function LandingPage() {
           </div>
           <div className="md:col-span-5 pt-2">
             <p className="text-neutral-600 text-sm sm:text-base leading-relaxed">
-              Kabiru dirancang untuk kamu yang ingin belajar koding dan AI secara bertahap, ringan, dan konsisten tanpa harus membaca materi panjang.
+              Kabiru dirancang untuk kamu yang ingin belajar koding dan AI secara
+              bertahap, ringan, dan konsisten tanpa harus membaca materi panjang.
             </p>
           </div>
         </div>
@@ -119,8 +158,12 @@ export default function LandingPage() {
             <div className="w-14 h-14 rounded-full bg-[#277BC0] flex items-center justify-center text-amber-300 shadow-md shadow-[#277BC0]/20">
               <FileText size={26} className="text-amber-300 fill-amber-300/30" />
             </div>
-            <h3 className="mt-6 text-xl font-bold text-neutral-900">Microlearning yang Ringkas</h3>
-            <p className="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed">Materi disajikan dalam potongan kecil dan fokus, sehingga mudah dipahami dan tidak melelahkan.</p>
+            <h3 className="mt-6 text-xl font-bold text-neutral-900">
+              Microlearning yang Ringkas
+            </h3>
+            <p className="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed">
+              Materi disajikan dalam potongan kecil dan fokus, sehingga mudah dipahami dan tidak melelahkan.
+            </p>
           </div>
 
           {/* Card 2 */}
@@ -128,8 +171,12 @@ export default function LandingPage() {
             <div className="w-14 h-14 rounded-full bg-[#277BC0] flex items-center justify-center text-amber-300 shadow-md shadow-[#277BC0]/20">
               <Pencil size={24} className="text-amber-300 fill-amber-300/20" />
             </div>
-            <h3 className="mt-6 text-xl font-bold text-neutral-900">Drill &amp; Practice di Setiap Unit</h3>
-            <p className="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed">Setelah mini teori, kamu langsung mengerjakan latihan untuk memperkuat pemahaman.</p>
+            <h3 className="mt-6 text-xl font-bold text-neutral-900">
+              Drill &amp; Practice di Setiap Unit
+            </h3>
+            <p className="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed">
+              Setelah mini teori, kamu langsung mengerjakan latihan untuk memperkuat pemahaman.
+            </p>
           </div>
 
           {/* Card 3 */}
@@ -137,7 +184,9 @@ export default function LandingPage() {
             <div className="w-14 h-14 rounded-full bg-[#277BC0] flex items-center justify-center text-amber-300 shadow-md shadow-[#277BC0]/20">
               <Lightbulb size={26} className="text-amber-300 fill-amber-300/40" />
             </div>
-            <h3 className="mt-6 text-xl font-bold text-neutral-900">Beragam Tipe Soal Interaktif</h3>
+            <h3 className="mt-6 text-xl font-bold text-neutral-900">
+              Beragam Tipe Soal Interaktif
+            </h3>
             <p className="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed">
               Pilihan ganda, drag &amp; drop, sorting, dan fill in the blank untuk menjaga proses belajar tetap aktif dan tidak membosankan.
             </p>
@@ -148,8 +197,12 @@ export default function LandingPage() {
             <div className="w-14 h-14 rounded-full bg-[#277BC0] flex items-center justify-center text-amber-300 shadow-md shadow-[#277BC0]/20">
               <Bot size={26} className="text-amber-300" />
             </div>
-            <h3 className="mt-6 text-xl font-bold text-neutral-900">Asisten AI Siap Membantu</h3>
-            <p className="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed">Asisten AI membantumu memahami konsep, mencari kesalahan kode, dan memberi saran belajar sesuai kebutuhanmu.</p>
+            <h3 className="mt-6 text-xl font-bold text-neutral-900">
+              Asisten AI Siap Membantu
+            </h3>
+            <p className="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed">
+              Asisten AI membantumu memahami konsep, mencari kesalahan kode, dan memberi saran belajar sesuai kebutuhanmu.
+            </p>
           </div>
         </div>
       </section>
@@ -161,12 +214,15 @@ export default function LandingPage() {
         {/* Centered Heading */}
         <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-24">
           <h2 className="text-3xl sm:text-4xl md:text-[42px] font-bold text-neutral-900 leading-tight">
-            <span className="text-[#277BC0]">Pengalaman Belajar</span> Lebih Efektif,
+            <span className="text-[#277BC0]">Pengalaman Belajar</span> Lebih
+            Efektif,
             <br />
             Terarah, dan Menyenangkan
           </h2>
           <p className="text-neutral-600 text-sm sm:text-base mt-4 max-w-2xl mx-auto leading-relaxed">
-            Kabiru menggabungkan pembelajaran terstruktur, gamifikasi, dan kecerdasan artifisial untuk menciptakan pengalaman belajar yang relevan dengan kebutuhan masa kini.
+            Kabiru menggabungkan pembelajaran terstruktur, gamifikasi, dan
+            kecerdasan artifisial untuk menciptakan pengalaman belajar yang
+            relevan dengan kebutuhan masa kini.
           </p>
         </div>
 
@@ -185,9 +241,13 @@ export default function LandingPage() {
               />
             </div>
             <div className="md:col-span-5">
-              <h3 className="text-3xl sm:text-4xl md:text-[40px] font-bold text-neutral-900 leading-snug">Belajar Sedikit Demi Sedikit Dengan Fokus Yang Jelas.</h3>
+              <h3 className="text-3xl sm:text-4xl md:text-[40px] font-bold text-neutral-900 leading-snug">
+                Belajar Sedikit Demi Sedikit Dengan Fokus Yang Jelas.
+              </h3>
               <p className="mt-5 text-neutral-600 text-sm sm:text-base leading-relaxed">
-                Setiap materi dipecah menjadi unit kecil berisi inti konsep yang langsung diikuti latihan, sehingga belajar terasa ringan, tidak melelahkan, dan mudah dilakukan setiap hari.
+                Setiap materi dipecah menjadi unit kecil berisi inti konsep yang
+                langsung diikuti latihan, sehingga belajar terasa ringan, tidak
+                melelahkan, dan mudah dilakukan setiap hari.
               </p>
             </div>
           </div>
@@ -195,9 +255,13 @@ export default function LandingPage() {
           {/* Row 2: Text Left, Image Right */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16 items-center">
             <div className="md:col-span-5 order-2 md:order-1">
-              <h3 className="text-3xl sm:text-4xl md:text-[40px] font-bold text-neutral-900 leading-snug">Belajar Aktif Lewat Praktik, Bukan Hanya Membaca</h3>
+              <h3 className="text-3xl sm:text-4xl md:text-[40px] font-bold text-neutral-900 leading-snug">
+                Belajar Aktif Lewat Praktik, Bukan Hanya Membaca
+              </h3>
               <p className="mt-5 text-neutral-600 text-sm sm:text-base leading-relaxed">
-                Kamu akan mengerjakan berbagai tipe soal seperti pilihan ganda, drag &amp; drop, sorting, dan isian untuk memperkuat pemahaman di setiap unit.
+                Kamu akan mengerjakan berbagai tipe soal seperti pilihan ganda,
+                drag &amp; drop, sorting, dan isian untuk memperkuat pemahaman di
+                setiap unit.
               </p>
             </div>
             <div className="md:col-span-7 order-1 md:order-2 relative">
@@ -227,10 +291,14 @@ export default function LandingPage() {
               />
             </div>
             <div className="md:col-span-5">
-              <h3 className="text-3xl sm:text-4xl md:text-[40px] font-bold text-neutral-900 leading-snug">Gamifikasi Yang Membangun Kebiasaan Belajar</h3>
+              <h3 className="text-3xl sm:text-4xl md:text-[40px] font-bold text-neutral-900 leading-snug">
+                Gamifikasi Yang Membangun Kebiasaan Belajar
+              </h3>
               <p className="mt-5 text-neutral-600 text-sm sm:text-base leading-relaxed">
-                Kabiru menggunakan EXP, level, streak, tantangan, dan leaderboard untuk membuat proses belajar lebih seru sekaligus mendorong konsistensi. Setiap latihan yang kamu selesaikan langsung
-                tercatat sebagai progres.
+                Kabiru menggunakan EXP, level, streak, tantangan, dan
+                leaderboard untuk membuat proses belajar lebih seru sekaligus
+                mendorong konsistensi. Setiap latihan yang kamu selesaikan
+                langsung tercatat sebagai progres.
               </p>
             </div>
           </div>
@@ -238,9 +306,13 @@ export default function LandingPage() {
           {/* Row 4: Text Left, Image Right */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16 items-center">
             <div className="md:col-span-5 order-2 md:order-1">
-              <h3 className="text-3xl sm:text-4xl md:text-[40px] font-bold text-neutral-900 leading-snug">Pendamping Pintar Selama Proses Belajar</h3>
+              <h3 className="text-3xl sm:text-4xl md:text-[40px] font-bold text-neutral-900 leading-snug">
+                Pendamping Pintar Selama Proses Belajar
+              </h3>
               <p className="mt-5 text-neutral-600 text-sm sm:text-base leading-relaxed">
-                Kamu bisa langsung bertanya ke asisten AI saat mengerjakan soal. Setelah sesi latihan, asisten AI memberikan ringkasan hasil, menunjukkan kesalahan, dan bagian yang masih perlu
+                Kamu bisa langsung bertanya ke asisten AI saat mengerjakan
+                soal. Setelah sesi latihan, asisten AI memberikan ringkasan
+                hasil, menunjukkan kesalahan, dan bagian yang masih perlu
                 ditingkatkan.
               </p>
             </div>
@@ -272,8 +344,12 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-14 items-center">
             {/* Left Column: Heading & Steps */}
             <div className="md:col-span-5">
-              <span className="text-[#FFB200] text-sm font-semibold">Struktur Pembelajaran</span>
-              <h2 className="text-3xl sm:text-4xl md:text-[42px] font-bold text-white leading-tight mt-3">Struktur Pembelajaran yang Membimbing Proses Belajar</h2>
+              <span className="text-[#FFB200] text-sm font-semibold">
+                Struktur Pembelajaran
+              </span>
+              <h2 className="text-3xl sm:text-4xl md:text-[42px] font-bold text-white leading-tight mt-3">
+                Struktur Pembelajaran yang Membimbing Proses Belajar
+              </h2>
               <p className="mt-5 text-white/75 text-sm sm:text-base leading-relaxed">
                 Pembelajaran disusun dalam struktur yang jelas dan beberapa tingkat agar siswa dapat belajar secara fokus tanpa merasa kewalahan.
               </p>
@@ -281,18 +357,30 @@ export default function LandingPage() {
               {/* Numbered Steps List */}
               <div className="mt-8 flex flex-col gap-5">
                 <div className="flex items-start gap-4">
-                  <div className="w-8 h-8 rounded-full bg-[#FF9F00] text-white font-extrabold flex items-center justify-center shrink-0 text-sm shadow-md">1</div>
-                  <p className="text-sm sm:text-base text-white/90 leading-relaxed pt-0.5">Modul sebagai gambaran umum topik pembelajaran.</p>
+                  <div className="w-8 h-8 rounded-full bg-[#FF9F00] text-white font-extrabold flex items-center justify-center shrink-0 text-sm shadow-md">
+                    1
+                  </div>
+                  <p className="text-sm sm:text-base text-white/90 leading-relaxed pt-0.5">
+                    Modul sebagai gambaran umum topik pembelajaran.
+                  </p>
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-8 h-8 rounded-full bg-[#FF9F00] text-white font-extrabold flex items-center justify-center shrink-0 text-sm shadow-md">2</div>
-                  <p className="text-sm sm:text-base text-white/90 leading-relaxed pt-0.5">Lesson sebagai penjabaran materi yang dipelajari secara berurutan.</p>
+                  <div className="w-8 h-8 rounded-full bg-[#FF9F00] text-white font-extrabold flex items-center justify-center shrink-0 text-sm shadow-md">
+                    2
+                  </div>
+                  <p className="text-sm sm:text-base text-white/90 leading-relaxed pt-0.5">
+                    Lesson sebagai penjabaran materi yang dipelajari secara berurutan.
+                  </p>
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-8 h-8 rounded-full bg-[#FF9F00] text-white font-extrabold flex items-center justify-center shrink-0 text-sm shadow-md">3</div>
-                  <p className="text-sm sm:text-base text-white/90 leading-relaxed pt-0.5">Stage sebagai tahapan microlearning berisi materi singkat dan latihan.</p>
+                  <div className="w-8 h-8 rounded-full bg-[#FF9F00] text-white font-extrabold flex items-center justify-center shrink-0 text-sm shadow-md">
+                    3
+                  </div>
+                  <p className="text-sm sm:text-base text-white/90 leading-relaxed pt-0.5">
+                    Stage sebagai tahapan microlearning berisi materi singkat dan latihan.
+                  </p>
                 </div>
               </div>
             </div>
@@ -300,7 +388,13 @@ export default function LandingPage() {
             {/* Right Column: Screenshot Eksplorasi/Modul */}
             <div className="md:col-span-7">
               <div className="bg-white rounded-2xl shadow-2xl overflow-hidden border border-white/20">
-                <Image src="/images/feature-eksplorasi.png" alt="Halaman Eksplorasi Modul Kabiru" width={560} height={560} className="w-full h-auto object-cover object-top" />
+                <Image
+                  src="/images/feature-eksplorasi.png"
+                  alt="Halaman Eksplorasi Modul Kabiru"
+                  width={560}
+                  height={560}
+                  className="w-full h-auto object-cover object-top"
+                />
               </div>
             </div>
           </div>
@@ -316,7 +410,11 @@ export default function LandingPage() {
             {/* 6 Topic Pills */}
             <div className="flex flex-col gap-5 sm:gap-6">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
-                {["Berpikir Komputasional", "Literasi Digital", "Algoritma Pemrograman"].map((topic) => (
+                {[
+                  "Berpikir Komputasional",
+                  "Literasi Digital",
+                  "Algoritma Pemrograman",
+                ].map((topic) => (
                   <div
                     key={topic}
                     className="bg-[#214168] hover:bg-[#274c78] rounded-[36px] sm:rounded-full py-5 px-6 sm:px-8 text-center text-sm sm:text-base font-normal text-white/95 transition-all duration-200 cursor-pointer flex items-center justify-center min-h-[72px]"
@@ -326,7 +424,11 @@ export default function LandingPage() {
                 ))}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
-                {["Analisis Data", "Literasi dan Etika Kecerdasan Artifisial", "Pemanfaatan dan Pengembangan Kecerdasan Artifisial"].map((topic) => (
+                {[
+                  "Analisis Data",
+                  "Literasi dan Etika Kecerdasan Artifisial",
+                  "Pemanfaatan dan Pengembangan Kecerdasan Artifisial",
+                ].map((topic) => (
                   <div
                     key={topic}
                     className="bg-[#214168] hover:bg-[#274c78] rounded-[36px] sm:rounded-full py-5 px-6 sm:px-8 text-center text-xs sm:text-[14px] md:text-[15px] font-normal text-white/95 transition-all duration-200 cursor-pointer flex items-center justify-center min-h-[72px] leading-snug"
@@ -366,7 +468,9 @@ export default function LandingPage() {
                 <br />
                 Terukur
               </h3>
-              <p className="mt-5 text-neutral-700 text-sm sm:text-[15px] leading-relaxed">Pantau perkembangan belajarmu melalui level, statistik latihan, dan pencapaian.</p>
+              <p className="mt-5 text-neutral-700 text-sm sm:text-[15px] leading-relaxed">
+                Pantau perkembangan belajarmu melalui level, statistik latihan, dan pencapaian.
+              </p>
             </div>
           </div>
 
@@ -381,7 +485,9 @@ export default function LandingPage() {
                 <br />
                 Rekomendasi
               </h3>
-              <p className="mt-5 text-neutral-700 text-sm sm:text-[15px] leading-relaxed">Dapatkan koreksi, penjelasan instan, dan saran materi dari asisten AI.</p>
+              <p className="mt-5 text-neutral-700 text-sm sm:text-[15px] leading-relaxed">
+                Dapatkan koreksi, penjelasan instan, dan saran materi dari asisten AI.
+              </p>
             </div>
           </div>
 
@@ -396,7 +502,9 @@ export default function LandingPage() {
                 <br />
                 Belajar
               </h3>
-              <p className="mt-5 text-neutral-700 text-sm sm:text-[15px] leading-relaxed">Kabiru membantumu membangun kebiasaan belajar yang rutin dan berkelanjutan.</p>
+              <p className="mt-5 text-neutral-700 text-sm sm:text-[15px] leading-relaxed">
+                Kabiru membantumu membangun kebiasaan belajar yang rutin dan berkelanjutan.
+              </p>
             </div>
           </div>
         </div>
@@ -413,11 +521,16 @@ export default function LandingPage() {
             Kecerdasan Artifisial Bersama Kabiru
           </h2>
 
-          <p className="text-white/85 text-sm sm:text-base max-w-xl mx-auto mt-4 leading-relaxed">Belajar lebih terarah, lebih seru, dan didukung asisten AI. Semua dalam satu platform.</p>
+          <p className="text-white/85 text-sm sm:text-base max-w-xl mx-auto mt-4 leading-relaxed">
+            Belajar lebih terarah, lebih seru, dan didukung asisten AI. Semua dalam satu platform.
+          </p>
 
           <div className="mt-8 flex justify-center">
             <Link href="/dashboard">
-              <button type="button" className="bg-[#FF9F00] hover:bg-[#e68e00] text-white font-semibold px-8 py-3 rounded-xl text-sm sm:text-base shadow-md transition-all duration-200 cursor-pointer">
+              <button
+                type="button"
+                className="bg-[#FF9F00] hover:bg-[#e68e00] text-white font-semibold px-8 py-3 rounded-xl text-sm sm:text-base shadow-md transition-all duration-200 cursor-pointer"
+              >
                 Coba Sekarang
               </button>
             </Link>
@@ -434,87 +547,62 @@ export default function LandingPage() {
             {/* Col 1: Brand & Description */}
             <div className="md:col-span-5 flex flex-col gap-4">
               <Link href="/" className="inline-block bg-white rounded-xl px-3 py-2 w-fit shadow-md">
-                <Image src="/images/logo-aizone.png" alt="AIZONE - Learning AI Concepts" width={160} height={48} className="h-8 sm:h-9 w-auto object-contain" />
+                <Image
+                  src="/images/logo-aizone.png"
+                  alt="AIZONE - Learning AI Concepts"
+                  width={160}
+                  height={48}
+                  className="h-8 sm:h-9 w-auto object-contain"
+                />
               </Link>
               <p className="text-xs sm:text-[13px] text-neutral-300/80 leading-relaxed max-w-sm mt-1">
-                Platform pembelajaran berbasis web yang membantu siswa mempelajari koding dan kecerdasan artifisial secara bertahap dan terstruktur. Materi disusun berdasarkan kurikulum pembelajaran
-                koding dan AI, dilengkapi latihan interaktif untuk mendukung pemahaman konsep.
+                Platform pembelajaran berbasis web yang membantu siswa mempelajari koding dan kecerdasan artifisial secara bertahap dan terstruktur. Materi disusun berdasarkan kurikulum pembelajaran koding dan AI, dilengkapi latihan interaktif untuk mendukung pemahaman konsep.
               </p>
             </div>
 
             {/* Col 2: Navigasi */}
             <div className="md:col-span-2 flex flex-col gap-3">
-              <span className="text-sm font-semibold text-white">Navigasi</span>
+              <span className="text-sm font-semibold text-white">
+                Navigasi
+              </span>
               <ul className="flex flex-col gap-2.5 text-xs sm:text-[13px] text-neutral-300/80">
-                <li>
-                  <a href="#beranda" className="hover:text-white transition-colors">
-                    Beranda
-                  </a>
-                </li>
-                <li>
-                  <a href="#struktur-kurikulum" className="hover:text-white transition-colors">
-                    Kurikulum
-                  </a>
-                </li>
-                <li>
-                  <a href="#fitur" className="hover:text-white transition-colors">
-                    Fitur
-                  </a>
-                </li>
-                <li>
-                  <a href="#mengapa-kabiru" className="hover:text-white transition-colors">
-                    Tentang Kami
-                  </a>
-                </li>
+                <li><a href="#beranda" className="hover:text-white transition-colors">Beranda</a></li>
+                <li><a href="#struktur-kurikulum" className="hover:text-white transition-colors">Kurikulum</a></li>
+                <li><a href="#fitur" className="hover:text-white transition-colors">Fitur</a></li>
+                <li><a href="#mengapa-kabiru" className="hover:text-white transition-colors">Tentang Kami</a></li>
               </ul>
             </div>
 
             {/* Col 3: Fitur */}
             <div className="md:col-span-2 flex flex-col gap-3">
-              <span className="text-sm font-semibold text-white">Fitur</span>
+              <span className="text-sm font-semibold text-white">
+                Fitur
+              </span>
               <ul className="flex flex-col gap-2.5 text-xs sm:text-[13px] text-neutral-300/80">
-                <li>
-                  <a href="#struktur-kurikulum" className="hover:text-white transition-colors">
-                    Pembelajaran Bertahap
-                  </a>
-                </li>
-                <li>
-                  <a href="#pengalaman-belajar" className="hover:text-white transition-colors">
-                    Latihan Soal Interaktif
-                  </a>
-                </li>
-                <li>
-                  <a href="#pengalaman-belajar" className="hover:text-white transition-colors">
-                    Gamifikasi
-                  </a>
-                </li>
-                <li>
-                  <a href="#pengalaman-belajar" className="hover:text-white transition-colors">
-                    Asisten AI
-                  </a>
-                </li>
+                <li><a href="#struktur-kurikulum" className="hover:text-white transition-colors">Pembelajaran Bertahap</a></li>
+                <li><a href="#pengalaman-belajar" className="hover:text-white transition-colors">Latihan Soal Interaktif</a></li>
+                <li><a href="#pengalaman-belajar" className="hover:text-white transition-colors">Gamifikasi</a></li>
+                <li><a href="#pengalaman-belajar" className="hover:text-white transition-colors">Asisten AI</a></li>
               </ul>
             </div>
 
             {/* Col 4: Informasi */}
             <div className="md:col-span-2 flex flex-col gap-3">
-              <span className="text-sm font-semibold text-white">Informasi</span>
+              <span className="text-sm font-semibold text-white">
+                Informasi
+              </span>
               <ul className="flex flex-col gap-2.5 text-xs sm:text-[13px] text-neutral-300/80">
-                <li>
-                  <span className="hover:text-white transition-colors cursor-pointer">Pusat Bantuan</span>
-                </li>
-                <li>
-                  <span className="hover:text-white transition-colors cursor-pointer">Kebijakan Privasi</span>
-                </li>
-                <li>
-                  <span className="hover:text-white transition-colors cursor-pointer">Syarat &amp; Ketentuan</span>
-                </li>
+                <li><span className="hover:text-white transition-colors cursor-pointer">Pusat Bantuan</span></li>
+                <li><span className="hover:text-white transition-colors cursor-pointer">Kebijakan Privasi</span></li>
+                <li><span className="hover:text-white transition-colors cursor-pointer">Syarat &amp; Ketentuan</span></li>
               </ul>
             </div>
 
             {/* Col 5: Sosial */}
             <div className="md:col-span-1 flex flex-col gap-3">
-              <span className="text-sm font-semibold text-white">Sosial</span>
+              <span className="text-sm font-semibold text-white">
+                Sosial
+              </span>
               <div className="flex items-center gap-3 text-white">
                 {/* Facebook icon */}
                 <a href="#" aria-label="Facebook" className="hover:text-[#FFB200] transition-colors">
