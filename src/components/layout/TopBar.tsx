@@ -1,6 +1,13 @@
+"use client";
+
 import Image from "next/image";
 import { Encode_Sans, Roboto_Condensed } from "next/font/google";
+<<<<<<< HEAD
+import { ChevronDown } from "lucide-react";
+import { useLearnerProfile } from "@/components/auth/LearnerAuthGuard";
+=======
 import { ChevronDown, Search } from "lucide-react";
+>>>>>>> dca5661a79fe655fbb76f1cd0dce7430f8eede68
 
 const encodeSans = Encode_Sans({
   subsets: ["latin"],
@@ -14,6 +21,11 @@ const robotoCondensed = Roboto_Condensed({
   display: "swap",
 });
 
+<<<<<<< HEAD
+export default function TopBar() {
+  const profile = useLearnerProfile();
+
+=======
 type TopBarProps = {
   showSearch?: boolean;
 };
@@ -21,8 +33,10 @@ type TopBarProps = {
 export default function TopBar({ showSearch = true }: TopBarProps) {
   // Data sementara untuk tampilan TopBar.
   // Nantinya dapat diganti dengan data dari API.
+>>>>>>> dca5661a79fe655fbb76f1cd0dce7430f8eede68
   const user = {
-    name: "Annisa Isnaini Tsaniya",
+    name: profile?.fullName || profile?.username || "Pelajar Kabiru",
+    avatar: profile?.avatarUrl || "/icons/avatars/avatar-default.png",
     rank: "Pemula",
     exp: 0,
     streak: "-",
@@ -84,7 +98,17 @@ export default function TopBar({ showSearch = true }: TopBarProps) {
 
         {/* Avatar dan chevron */}
         <span className="flex items-center gap-2">
+<<<<<<< HEAD
+          <Image
+            src={user.avatar}
+            alt="Avatar pengguna"
+            width={40}
+            height={40}
+            className="block rounded-full bg-[#d4d4d8] object-cover"
+          />
+=======
           <Image src="/icons/avatar.svg" alt="Avatar pengguna" width={40} height={40} className="block rounded-full bg-[#d4d4d8] object-cover" />
+>>>>>>> dca5661a79fe655fbb76f1cd0dce7430f8eede68
 
           <ChevronDown size={18} strokeWidth={2} className="text-[#11181c]" aria-hidden="true" />
         </span>

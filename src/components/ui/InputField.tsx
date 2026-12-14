@@ -18,6 +18,7 @@ export interface InputFieldProps extends Omit<
   icon?: React.ReactNode;
   iconPosition?: InputIconPosition;
   containerClassName?: string;
+  inputWrapperClassName?: string;
   labelClassName?: string;
   messageClassName?: string;
   fullWidth?: boolean;
@@ -32,6 +33,7 @@ export function InputField({
   icon,
   iconPosition = "none",
   containerClassName = "",
+  inputWrapperClassName = "",
   labelClassName = "",
   messageClassName = "",
   fullWidth = false,
@@ -106,6 +108,7 @@ export function InputField({
           sizeClasses[inputSize],
           fieldStateClasses[actualState],
           isDisabled ? "cursor-not-allowed" : "",
+          inputWrapperClassName,
         ]
           .filter(Boolean)
           .join(" ")}
