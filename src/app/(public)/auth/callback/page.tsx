@@ -5,57 +5,86 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
-import { saveAuthSession, fetchMyProfile } from "@/lib/auth";
+import {
+  saveAuthSession,
+  fetchMyProfile,
+  saveCachedProfile,
+  type UserProfile,
+  type UserRole,
+} from "@/lib/auth";
+
+const OAUTH_ERROR_MESSAGES: Record<string, string> = {
+  google_auth_failed:
+    "Gagal terhubung dengan akun Google. Pastikan konfigurasi Google OAuth aktif.",
+  google_cancelled: "Proses autentikasi Google dibatalkan.",
+  invalid_oauth_state: "Sesi autentikasi tidak valid. Silakan coba lagi.",
+};
 
 function AuthCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const errorParam = searchParams.get("error");
-  const accessToken = searchParams.get("accessToken");
-  const refreshToken = searchParams.get("refreshToken");
-  const isNewUser = searchParams.get("isNewUser");
+  // API Gateway mengirim token langsung di query params setelah OAuth callback
+  const accessToken = searchParams.get("accessToken")?.trim() ?? "";
+  const refreshToken = searchParams.get("refreshToken")?.trim() ?? "";
+  const userId = searchParams.get("userId")?.trim() ?? "";
+  const role = (searchParams.get("role")?.trim() as UserRole) || "student";
+  const isNewUser = searchParams.get("isNewUser") === "true";
+  const errorParam = searchParams.get("error")?.trim() ?? "";
 
-  const [exchangeError, setExchangeError] = React.useState<string | null>(null);
+  const [sessionError, setSessionError] = React.useState<string | null>(null);
+  const processedRef = React.useRef(false);
 
-  const oauthErrorMessages: Record<string, string> = {
-    google_auth_failed:
-      "Gagal terhubung dengan akun Google. Pastikan konfigurasi Google OAuth aktif.",
-    google_cancelled: "Proses autentikasi Google dibatalkan.",
-    invalid_oauth_state: "Sesi autentikasi tidak valid. Silakan coba lagi.",
-  };
-
-  const error =
-    errorParam
-      ? (oauthErrorMessages[errorParam] ?? "Terjadi kesalahan saat masuk dengan Google.")
-      : (!accessToken || !refreshToken)
-        ? "Data autentikasi tidak ditemukan."
-        : exchangeError;
+  const error = errorParam
+    ? (OAUTH_ERROR_MESSAGES[errorParam] ??
+      "Terjadi kesalahan saat masuk dengan Google.")
+    : !accessToken || !refreshToken
+      ? "Data autentikasi tidak ditemukan."
+      : sessionError;
 
   React.useEffect(() => {
     if (errorParam || !accessToken || !refreshToken) return;
+    if (processedRef.current) return;
+    processedRef.current = true;
+
     let active = true;
 
     async function completeSession() {
       try {
-        saveAuthSession({
-          accessToken: accessToken!,
-          refreshToken: refreshToken!,
-        });
+        saveAuthSession({ accessToken, refreshToken });
 
-        const profile = await fetchMyProfile();
+        let profile: UserProfile | null = null;
+        try {
+          profile = await fetchMyProfile();
+        } catch {
+          // Fallback jika /users/me gagal atau profil belum selesai tersinkron
+          const now = new Date().toISOString();
+          profile = {
+            id: userId,
+            userId,
+            fullName: "Pengguna Kabiru",
+            role,
+            onboardingStep: 1,
+            onboardingCompleted: !isNewUser,
+            createdAt: now,
+            updatedAt: now,
+          };
+          saveCachedProfile(profile);
+        }
+
         if (!active) return;
 
-        // Simpan profile ke cache
-        if (isNewUser === "true" || !profile.onboardingCompleted) {
+        if (isNewUser || !profile.onboardingCompleted) {
           router.replace("/register/onboarding");
         } else {
           router.replace("/dashboard");
         }
       } catch (err) {
         if (!active) return;
-        setExchangeError(
-          err instanceof Error ? err.message : "Gagal menyelesaikan login Google.",
+        setSessionError(
+          err instanceof Error
+            ? err.message
+            : "Gagal menyelesaikan login Google.",
         );
       }
     }
@@ -64,7 +93,7 @@ function AuthCallbackContent() {
     return () => {
       active = false;
     };
-  }, [accessToken, refreshToken, errorParam, isNewUser, router]);
+  }, [accessToken, refreshToken, userId, role, isNewUser, errorParam, router]);
 
   return (
     <main className="flex min-h-screen w-full items-center justify-center bg-primary-default px-4 py-8 font-sans">
