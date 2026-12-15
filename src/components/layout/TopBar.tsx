@@ -1,6 +1,10 @@
 import Image from "next/image";
 import { Encode_Sans, Roboto_Condensed } from "next/font/google";
 import { ChevronDown, Search } from "lucide-react";
+<<<<<<< Updated upstream
+=======
+import { useLearnerProfile } from "@/components/auth/LearnerAuthGuard";
+>>>>>>> Stashed changes
 
 const encodeSans = Encode_Sans({
   subsets: ["latin"],
@@ -19,10 +23,18 @@ type TopBarProps = {
 };
 
 export default function TopBar({ showSearch = true }: TopBarProps) {
+<<<<<<< Updated upstream
   // Data sementara untuk tampilan TopBar.
   // Nantinya dapat diganti dengan data dari API.
   const user = {
     name: "Annisa Isnaini Tsaniya",
+=======
+  const profile = useLearnerProfile();
+
+  const user = {
+    name: profile?.fullName ?? "Pelajar Kabiru",
+    avatar: profile?.avatarUrl ?? "/icons/avatars/avatar-default.png",
+>>>>>>> Stashed changes
     rank: "Pemula",
     exp: 0,
     streak: "-",
@@ -31,11 +43,10 @@ export default function TopBar({ showSearch = true }: TopBarProps) {
 
   return (
     <header className={`${encodeSans.className} flex w-full items-center justify-between gap-5 border-b border-[#e8e8e8] bg-white px-[22px] py-4`}>
-      {/* Search Bar - hanya tampil jika showSearch bernilai true */}
+      {/* Search Bar */}
       {showSearch && (
         <label className="flex min-w-0 flex-1 items-center gap-3">
           <Search size={18} strokeWidth={2} className="shrink-0 text-[#566B66]" />
-
           <input
             type="search"
             placeholder="Cari disini..."
@@ -75,7 +86,6 @@ export default function TopBar({ showSearch = true }: TopBarProps) {
         {/* Nama dan rank */}
         <span className="flex flex-col items-end justify-center">
           <span className="whitespace-nowrap text-lg font-normal leading-7 text-[#11181c]">{user.name}</span>
-
           <span className="flex items-center gap-1 whitespace-nowrap text-sm font-semibold leading-5 text-[#f5a524]">
             <Image src="/icons/paw.svg" alt="" width={18} height={18} aria-hidden="true" />
             {user.rank}
@@ -84,8 +94,18 @@ export default function TopBar({ showSearch = true }: TopBarProps) {
 
         {/* Avatar dan chevron */}
         <span className="flex items-center gap-2">
+<<<<<<< Updated upstream
           <Image src="/icons/avatar.svg" alt="Avatar pengguna" width={40} height={40} className="block rounded-full bg-[#d4d4d8] object-cover" />
 
+=======
+          <Image
+            src={user.avatar}
+            alt="Avatar pengguna"
+            width={40}
+            height={40}
+            className="block rounded-full bg-[#d4d4d8] object-cover"
+          />
+>>>>>>> Stashed changes
           <ChevronDown size={18} strokeWidth={2} className="text-[#11181c]" aria-hidden="true" />
         </span>
       </button>
