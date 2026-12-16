@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useProfile } from "../auth/LearnerAuthGuard";
+import { canAccess } from "@/lib/access";
 
 const mainMenus = [
   {
@@ -96,10 +98,11 @@ function SidebarMenu({ item, pathname }: { item: MenuItem; pathname: string }) {
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const profile = useProfile();
+  const visibleMenus = mainMenus.filter((item) => canAccess(item.href, profile.educationLevel));
 
   return (
-    <aside className="box-border fixed left-0 top-0 z-50 h-screen flex w-[306px] shrink-0 flex-col gap-8 border-r border-[#E8E8E8] bg-white p-8">
-      {/* Logo */}
+    <aside className="sticky top-0 z-50 box-border flex h-screen w-[306px] shrink-0 flex-col gap-8 overflow-y-auto border-r border-[#E8E8E8] bg-white p-8">      {/* Logo */}
       <Link href="/dashboard" aria-label="Kabiru Web - Dashboard">
         <img src="/icons/logo.svg" alt="Kabiru Web" className="block h-[42px] w-[140px] object-contain" />
       </Link>
@@ -108,7 +111,7 @@ export default function Sidebar() {
       <div className="flex min-h-0 flex-1 flex-col justify-between">
         <nav aria-label="Navigasi utama">
           <ul className="m-0 flex list-none flex-col gap-[14px] p-0">
-            {mainMenus.map((item) => (
+            {visibleMenus.map((item) => (
               <SidebarMenu key={item.href} item={item} pathname={pathname} />
             ))}
           </ul>

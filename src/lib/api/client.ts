@@ -1,6 +1,7 @@
 import type { ExampleApiMeta, ExampleApiResult } from "@/types/example";
 
 import { getDevActorHeaders } from "./roles";
+import { getAccessToken } from "../auth";
 
 /**
  * Tipe query parameter API.
@@ -14,6 +15,7 @@ export interface ApiRequestOptions extends Omit<RequestInit, "body"> {
   query?: ApiQuery;
   body?: unknown;
   baseUrl?: string;
+  requireAuth?: boolean;
 }
 
 /**
@@ -69,7 +71,6 @@ function isApiMeta(value: unknown): value is ExampleApiMeta {
  * });
  */
 export function buildApiUrl(endpoint: string, query?: ApiQuery, baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.trim()): string {
-
   if (!baseUrl) {
     throw new Error("NEXT_PUBLIC_API_BASE_URL belum dikonfigurasi.");
   }
@@ -100,7 +101,7 @@ export function buildApiUrl(endpoint: string, query?: ApiQuery, baseUrl = proces
  * GET, POST, PUT, PATCH, DELETE.
  */
 export async function apiRequest<T>(endpoint: string, options: ApiRequestOptions = {}): Promise<ExampleApiResult<T>> {
-  const { query, body: requestBody, headers: customHeaders, baseUrl, ...fetchOptions } = options;
+  const { query, body: requestBody, headers: customHeaders, baseUrl, requireAuth, ...fetchOptions } = options;
 
   const url = buildApiUrl(endpoint, query, baseUrl);
 
@@ -109,14 +110,14 @@ export async function apiRequest<T>(endpoint: string, options: ApiRequestOptions
   // Header default.
   headers.set("Accept", "application/json");
 
-  // Header development role.
-  const devHeaders = getDevActorHeaders();
+  // // Header development role.
+  // const devHeaders = getDevActorHeaders();
 
-  Object.entries(devHeaders).forEach(([key, value]) => {
-    if (!headers.has(key)) {
-      headers.set(key, value);
-    }
-  });
+  // Object.entries(devHeaders).forEach(([key, value]) => {
+  //   if (!headers.has(key)) {
+  //     headers.set(key, value);
+  //   }
+  // });
 
   let body: BodyInit | undefined;
 
@@ -133,6 +134,12 @@ export async function apiRequest<T>(endpoint: string, options: ApiRequestOptions
 
       body = typeof requestBody === "string" ? requestBody : JSON.stringify(requestBody);
     }
+  }
+
+  if (requireAuth) {
+    const token = getAccessToken();
+    if (!token) throw new ApiError("UNAUTHENTICATED", 401, "Sesi tidak ditemukan. Silakan masuk terlebih dahulu.");
+    headers.set("Authorization", `Bearer ${token}`);
   }
 
   const response = await fetch(url, {

@@ -1,84 +1,70 @@
 "use client";
 
-import * as React from "react";
-import { useRouter } from "next/navigation";
+import { createContext, useContext, useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import {
-  clearAuthSession,
-  fetchMyProfile,
-  getAccessToken,
-  getCachedProfile,
-  type UserProfile,
-} from "@/lib/auth";
+import { clearAuthSession, getAccessToken } from "@/lib/auth";
+import { UserProfile } from "@/types/auth";
+import { getProfile, refreshProfile } from "@/lib/user";
+import { canAccess } from "@/lib/access";
 
-const LearnerProfileContext = React.createContext<UserProfile | null>(null);
+const ProfileContext = createContext<UserProfile | null>(null);
 
-export function useLearnerProfile(): UserProfile | null {
-  return React.useContext(LearnerProfileContext);
+export function useProfile(): UserProfile {
+  const profile = useContext(ProfileContext);
+  if (!profile) {
+    throw new Error("useProfile harus dipakai di dalam <LearnerAuthGuard>");
+  }
+  return profile;
 }
 
-export function LearnerAuthGuard({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export function LearnerAuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const [profile, setProfile] = React.useState<UserProfile | null>(null);
-  const [isReady, setIsReady] = React.useState(false);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const pathname = usePathname();
+  const allowed = !profile || canAccess(pathname, profile.educationLevel);
 
-  React.useEffect(() => {
-    let active = true;
+  useEffect(() => {
+    let cancelled = false;
 
-    async function verifySession() {
-      const token = getAccessToken();
-      if (!token) {
+    async function checkAuth() {
+      if (!getAccessToken()) {
         router.replace("/login");
         return;
       }
 
-      const cached = getCachedProfile();
-      if (cached && !cached.onboardingCompleted) {
-        router.replace("/register/onboarding");
+      const cached = getProfile();
+      const fresh = await refreshProfile();
+      if (cancelled) return;
+
+      const result = fresh ?? cached;
+      if (!result) {
+        clearAuthSession();
+        router.replace("/login");
         return;
       }
 
-      try {
-        const freshProfile = await fetchMyProfile();
-        if (!active) return;
-
-        if (!freshProfile.onboardingCompleted) {
-          router.replace("/register/onboarding");
-          return;
-        }
-
-        setProfile(freshProfile);
-        setIsReady(true);
-      } catch {
-        clearAuthSession();
-        if (active) router.replace("/login");
-      }
+      setProfile(result);
     }
 
-    void verifySession();
+    checkAuth();
+
     return () => {
-      active = false;
+      cancelled = true;
     };
   }, [router]);
 
-  if (!isReady) {
+  useEffect(() => {
+    if (!allowed) router.replace("/dashboard");
+  }, [allowed, router]);
+
+  if (!profile || !allowed) {
     return (
-      <div className="flex min-h-screen w-full items-center justify-center bg-white">
-        <div className="flex flex-col items-center gap-3 text-text-paragraph">
-          <Loader2 className="h-8 w-8 animate-spin text-primary-default" />
-          <p className="text-sm">Memuat akun belajarmu...</p>
-        </div>
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin" />
       </div>
     );
   }
 
-  return (
-    <LearnerProfileContext.Provider value={profile}>
-      {children}
-    </LearnerProfileContext.Provider>
-  );
+  return <ProfileContext.Provider value={profile}>{children}</ProfileContext.Provider>;
 }
