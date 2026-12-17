@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { Encode_Sans, Roboto_Condensed } from "next/font/google";
 import { ChevronDown, Search } from "lucide-react";
-import { useLearnerProfile } from "@/components/auth/LearnerAuthGuard";
+import { useProfile } from "@/components/auth/LearnerAuthGuard";
 
 const encodeSans = Encode_Sans({
   subsets: ["latin"],
@@ -22,7 +22,7 @@ type TopBarProps = {
 };
 
 export default function TopBar({ showSearch = true }: TopBarProps) {
-  const profile = useLearnerProfile();
+  const profile = useProfile();
 
   const user = {
     name: profile?.fullName || profile?.username || "Pelajar Kabiru",
@@ -34,7 +34,7 @@ export default function TopBar({ showSearch = true }: TopBarProps) {
   };
 
   return (
-    <header className={`${encodeSans.className} flex w-full items-center justify-between gap-5 border-b border-[#e8e8e8] bg-white px-[22px] py-4`}>
+    <header className={`${encodeSans.className} sticky top-0 z-40 flex w-full items-center justify-between gap-5 border-b border-[#e8e8e8] bg-white px-[22px] py-4`}>
       {/* Search Bar - hanya tampil jika showSearch bernilai true */}
       {showSearch && (
         <label className="flex min-w-0 flex-1 items-center gap-3">
