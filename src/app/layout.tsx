@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Sora, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import GoogleProvider from "@/components/provider/GoogleProvider";
 
 const sora = Sora({
   variable: "--font-family-sans",
@@ -20,11 +21,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="id"
-      className={`${sora.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="id" className={`${sora.variable} ${geistMono.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col">
+        {/* <GoogleProvider>{children}</GoogleProvider> */}
+        {children}
+      </body>
     </html>
   );
 }
