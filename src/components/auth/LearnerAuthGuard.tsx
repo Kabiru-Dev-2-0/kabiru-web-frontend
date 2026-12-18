@@ -7,11 +7,24 @@ import { clearAuthSession, getAccessToken } from "@/lib/auth";
 import { UserProfile } from "@/types/auth";
 import { getProfile, refreshProfile } from "@/lib/user";
 import { canAccess } from "@/lib/access";
+import { useApiData } from "@/hooks/useApiData";
+import { userService } from "@/services/user.service";
+import type { StudentProfile } from "@/types/studentProfile";
 
 const ProfileContext = createContext<UserProfile | null>(null);
+const StudentContext = createContext<ReturnType<typeof useApiData<StudentProfile>> | null>(null);
+
+export function useStudentProfile() {
+  return useContext(StudentContext);
+}
+
+// The status pages also render TopBar outside the authenticated layout.
+export function useOptionalProfile() {
+  return useContext(ProfileContext);
+}
 
 export function useProfile(): UserProfile {
-  const profile = useContext(ProfileContext);
+  const profile = useOptionalProfile();
   if (!profile) {
     throw new Error("useProfile harus dipakai di dalam <LearnerAuthGuard>");
   }
@@ -23,6 +36,7 @@ export function LearnerAuthGuard({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const pathname = usePathname();
   const allowed = !profile || canAccess(pathname, profile.educationLevel);
+  const student = useApiData(profile?.role === "student" ? userService.getStudentProfile : null);
 
   useEffect(() => {
     let cancelled = false;
@@ -66,5 +80,9 @@ export function LearnerAuthGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  return <ProfileContext.Provider value={profile}>{children}</ProfileContext.Provider>;
+  return (
+    <ProfileContext.Provider value={profile}>
+      <StudentContext.Provider value={student}>{children}</StudentContext.Provider>
+    </ProfileContext.Provider>
+  );
 }

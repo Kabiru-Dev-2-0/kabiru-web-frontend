@@ -1,28 +1,12 @@
 "use client";
 
 import ChatBubble from "@/components/ui/ChatBubble";
-import ChallengeWidget from "@/components/dashboard/ChallengeWidget";
-import JourneyWidget from "@/components/dashboard/JourneyWidget";
+import DashboardWidgets from "@/components/dashboard/DashboardWidgets";
 import { LeaderboardRow } from "@/components/peringkat/LeaderboardRow";
 import { Podium } from "@/components/peringkat/Podium";
 import { peringkatData } from "@/data/peringkatData";
-import { dashboardData } from "@/data";
-import { DashboardWidgetsData } from "@/types/dashboard";
 
-export interface LeaderboardProps {
-  data?: DashboardWidgetsData;
-  loading?: boolean;
-  className?: string;
-}
-
-export default function Leaderboard({ data, loading = false, className = "" }: LeaderboardProps) {
-  // Mengambil data dari dashboardData sebagai sumber utama.
-  // Props data tetap dapat digunakan untuk override jika diperlukan.
-  const widgetsData = data ?? dashboardData.widgets;
-
-  const challengeData = widgetsData?.challenge;
-  const journeyData = widgetsData?.journey;
-
+export default function Leaderboard() {
   const { topThree, leaderboards } = peringkatData;
 
   return (
@@ -55,10 +39,7 @@ export default function Leaderboard({ data, loading = false, className = "" }: L
       </div>
 
       {/* Baris 2: Sidebar Widgets */}
-      <aside className={["col-span-4 row-start-2 min-w-0 space-y-6", className].filter(Boolean).join(" ")}>
-        <ChallengeWidget data={challengeData} loading={loading} />
-        <JourneyWidget data={journeyData} href="/eksplorasi" loading={loading} />
-      </aside>
+      <DashboardWidgets hideRanking className="col-span-4 row-start-2 min-w-0 space-y-6" />
     </div>
   );
 }

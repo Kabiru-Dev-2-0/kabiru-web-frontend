@@ -1,13 +1,35 @@
+"use client";
+
+import { useCallback } from "react";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft, Code2 } from "lucide-react";
 
 import LessonItem from "@/components/eksplorasi/LessonItem";
 import DashboardWidgets from "@/components/dashboard/DashboardWidgets";
 
-import { algorithmLessons } from "@/data/eksplorasiData";
-import { dashboardData } from "@/data/dashboardData";
+import { topicProgress } from "@/data/eksplorasiData";
+import { useTopics } from "@/components/eksplorasi/TopicProvider";
+import LoadStatus from "@/components/eksplorasi/LoadStatus";
+import { useApiData } from "@/hooks/useApiData";
+import { eksplorasiService } from "@/services/eksplorasi.service";
 
 export default function EksplorasiDetailPage() {
+  const { modul } = useParams<{ modul: string }>();
+  const topic = useTopics().find((item) => item.id === modul);
+  const load = useCallback((signal: AbortSignal) => eksplorasiService.getMaterials(modul, signal), [modul]);
+  const { data: materials, failed, retry } = useApiData(topic ? load : null);
+
+  if (!topic) {
+    return (
+      <section className="space-y-3 text-center">
+        <h1 className="text-xl font-semibold">Modul tidak ditemukan</h1>
+        <Link className="text-primary-default hover:underline" href="/eksplorasi">Kembali ke Eksplorasi</Link>
+      </section>
+    );
+  }
+
+  const progress = topicProgress(topic);
   return (
     <div className="-mx-4 -mt-1.5">
       {/* MAIN GRID */}
@@ -23,10 +45,10 @@ export default function EksplorasiDetailPage() {
                   <ChevronLeft size={32} strokeWidth={3} />
                 </Link>
 
-                <h1 className="font-['Encode_Sans'] text-2xl font-bold leading-8 text-white">Dasar Algoritma dan Pemrograman</h1>
+                <h1 className="font-['Encode_Sans'] text-2xl font-bold leading-8 text-white">{topic.title}</h1>
               </div>
 
-              <p className="font-['Encode_Sans'] text-base font-medium leading-6 text-white">Mempelajari algoritma, jenis-jenis algoritma, menulis kode sederhana dan memperbaiki kesalahan kode</p>
+              <p className="font-['Encode_Sans'] text-base font-medium leading-6 text-white">{topic.description || topic.subjectName}</p>
 
               <div>
                 <Link
@@ -43,16 +65,16 @@ export default function EksplorasiDetailPage() {
               <div
                 className="grid h-[110px] w-[110px] place-items-center rounded-full"
                 style={{
-                  background: "conic-gradient(#F5A524 0deg 90deg, #D9D9D9 90deg 360deg)",
+                  background: `conic-gradient(#F5A524 ${progress}%, #D9D9D9 0)`,
                 }}
                 role="progressbar"
-                aria-valuenow={25}
+                aria-valuenow={progress}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-label="Progres modul 25 persen"
+                aria-label="Progres modul"
               >
                 <div className="grid h-[88px] w-[88px] place-items-center rounded-full bg-[#3674B5]">
-                  <span className="font-['Roboto'] text-lg font-semibold text-white">25%</span>
+                  <span className="font-['Roboto'] text-lg font-semibold text-white">{progress}%</span>
                 </div>
               </div>
             </div>
@@ -60,9 +82,13 @@ export default function EksplorasiDetailPage() {
 
           {/* DAFTAR LESSON */}
           <section className="flex flex-col gap-[14px]">
-            {algorithmLessons.map((lesson) => (
-              <LessonItem key={lesson.number} number={lesson.number} title={lesson.title} description={lesson.description} />
-            ))}
+            {!materials ? (
+              <LoadStatus label="materi" retry={failed ? retry : undefined} />
+            ) : materials.length === 0 ? (
+              <p className="py-8 text-center text-[#71717A]">Belum ada materi dalam modul ini.</p>
+            ) : (
+              materials.map((material) => <LessonItem key={material.id} material={material} />)
+            )}
 
             {/* PRACTICE */}
             <Link
@@ -81,9 +107,7 @@ export default function EksplorasiDetailPage() {
         </div>
 
         {/* KONTEN KANAN */}
-        <aside className="min-w-0">
-          <DashboardWidgets data={dashboardData.widgets} className="space-y-6" />
-        </aside>
+        <DashboardWidgets className="min-w-0 space-y-6" />
       </div>
     </div>
   );

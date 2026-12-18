@@ -3,7 +3,7 @@ import TantanganBoard from "@/components/tantangan/TantanganBoard";
 import { tantanganData } from "@/data/tantanganData";
 
 export default function TantanganPage() {
-  const { stages, activeStage, widgets } = tantanganData;
+  const { stages, activeStage } = tantanganData;
 
   return (
     <div className="grid grid-cols-12 gap-8">
@@ -13,7 +13,7 @@ export default function TantanganPage() {
       </div>
 
       {/* Kolom Kanan: Sidebar Widgets */}
-      <DashboardWidgets data={widgets} />
+      <DashboardWidgets />
     </div>
   );
 }
