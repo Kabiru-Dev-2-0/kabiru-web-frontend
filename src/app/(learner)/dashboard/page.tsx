@@ -2,11 +2,10 @@ import AIBanner from "@/components/dashboard/AiBanner";
 import DashboardWidgets from "@/components/dashboard/DashboardWidgets";
 import ModuleSection from "@/components/dashboard/ModuleSection";
 import { dashboardData } from "@/data";
-import { CheckCircle2 } from "lucide-react";
 import Image from "next/image";
 
 export default function Dashboard() {
-  const { aiBanner, inProgressSection, completedSection, widgets } = dashboardData;
+  const { aiBanner, inProgressSection, completedSection } = dashboardData;
 
   return (
     <div className="grid grid-cols-12 gap-8">
@@ -40,7 +39,7 @@ export default function Dashboard() {
       </div>
 
       {/* Kolom Kanan: Sidebar Widgets */}
-      <DashboardWidgets data={widgets} />
+      <DashboardWidgets />
     </div>
   );
 }

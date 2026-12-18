@@ -1,15 +1,14 @@
 import LearningJourneyContent from "@/components/belajar/journey/LearningJourneyContent";
 import DashboardWidgets from "@/components/dashboard/DashboardWidgets";
 
-import { dashboardData } from "@/data";
 import { learningJourneyData } from "@/data/learningJourneyData";
 
 interface LearningJourneyPageProps {
-  params: Promise<{ sectionId: string }>;
+  params: Promise<{ materialId: string }>;
 }
 
 export default async function LearningJourneyPage({ params }: LearningJourneyPageProps) {
-  const { sectionId } = await params;
+  const { materialId: sectionId } = await params;
 
   const journeyData = {
     ...learningJourneyData,
@@ -23,7 +22,7 @@ export default async function LearningJourneyPage({ params }: LearningJourneyPag
       </div>
 
       <div className="col-span-12 xl:col-span-4">
-        <DashboardWidgets data={dashboardData.widgets} className="space-y-6" />
+        <DashboardWidgets className="space-y-6" />
       </div>
     </div>
   );
