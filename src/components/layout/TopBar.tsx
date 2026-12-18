@@ -1,5 +1,7 @@
 "use client";
 
+"use client";
+
 import Image from "next/image";
 import { Encode_Sans, Roboto_Condensed } from "next/font/google";
 import { ChevronDown, Search } from "lucide-react";
@@ -17,11 +19,11 @@ const robotoCondensed = Roboto_Condensed({
   display: "swap",
 });
 
-type TopBarProps = {
-  showSearch?: boolean;
-};
+interface Props {
+  showSearch?: boolean 
+}
 
-export default function TopBar({ showSearch = true }: TopBarProps) {
+export default function TopBar({ showSearch = true }: Props) {
   const profile = useProfile();
 
   const user = {
@@ -50,25 +52,49 @@ export default function TopBar({ showSearch = true }: TopBarProps) {
       )}
 
       {/* EXP */}
-      <div className={`${robotoCondensed.className} flex shrink-0 items-center gap-1 text-2xl font-extrabold leading-5 text-[#3674b5]`}>
-        <span className="bg-[linear-gradient(157.48deg,#6adcfc_16.738%,#5b71e0_59.657%,#8f5ed7_83.158%)] bg-clip-text text-transparent">EXP</span>
+      <div
+        className={`${robotoCondensed.className} flex shrink-0 items-center gap-1 text-2xl font-extrabold leading-5 text-[#3674b5]`}
+      >
+        <span className="bg-[linear-gradient(157.48deg,#6adcfc_16.738%,#5b71e0_59.657%,#8f5ed7_83.158%)] bg-clip-text text-transparent">
+          EXP
+        </span>
         <span>{user.exp}</span>
       </div>
 
       {/* Streak */}
-      <div className={`${robotoCondensed.className} flex shrink-0 items-center gap-1 text-2xl font-extrabold leading-5 text-[#f5a524]`}>
-        <Image src="/icons/trophy.svg" alt="" width={28} height={28} aria-hidden="true" />
+      <div
+        className={`${robotoCondensed.className} flex shrink-0 items-center gap-1 text-2xl font-extrabold leading-5 text-[#f5a524]`}
+      >
+        <Image
+          src="/icons/trophy.svg"
+          alt=""
+          width={28}
+          height={28}
+          aria-hidden="true"
+        />
         <span>{user.streak}</span>
       </div>
 
       {/* Points */}
-      <div className={`${robotoCondensed.className} flex shrink-0 items-center gap-1 text-2xl font-extrabold leading-5 text-[#7828c8]`}>
-        <Image src="/icons/ribbon-star.svg" alt="" width={28} height={28} aria-hidden="true" />
+      <div
+        className={`${robotoCondensed.className} flex shrink-0 items-center gap-1 text-2xl font-extrabold leading-5 text-[#7828c8]`}
+      >
+        <Image
+          src="/icons/ribbon-star.svg"
+          alt=""
+          width={28}
+          height={28}
+          aria-hidden="true"
+        />
         <span>{user.points}</span>
       </div>
 
       {/* Divider */}
-      <div className="self-stretch w-px shrink-0 bg-[rgba(17,17,17,0.15)]" role="separator" aria-orientation="vertical" />
+      <div
+        className="self-stretch w-px shrink-0 bg-[rgba(17,17,17,0.15)]"
+        role="separator"
+        aria-orientation="vertical"
+      />
 
       {/* Profile */}
       <button
@@ -78,10 +104,17 @@ export default function TopBar({ showSearch = true }: TopBarProps) {
       >
         {/* Nama dan rank */}
         <span className="flex flex-col items-end justify-center">
-          <span className="whitespace-nowrap text-lg font-normal leading-7 text-[#11181c]">{user.name}</span>
-
+          <span className="whitespace-nowrap text-lg font-normal leading-7 text-[#11181c]">
+            {user.name}
+          </span>
           <span className="flex items-center gap-1 whitespace-nowrap text-sm font-semibold leading-5 text-[#f5a524]">
-            <Image src="/icons/paw.svg" alt="" width={18} height={18} aria-hidden="true" />
+            <Image
+              src="/icons/paw.svg"
+              alt=""
+              width={18}
+              height={18}
+              aria-hidden="true"
+            />
             {user.rank}
           </span>
         </span>

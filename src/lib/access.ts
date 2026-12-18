@@ -2,7 +2,7 @@ import { Jenjang } from "@/types/auth";
 
 // Halaman yang tidak terdaftar di sini bisa diakses semua jenjang
 const PAGE_ACCESS: Record<string, Jenjang[]> = {
-  "/practice": ["SMA"],
+  // "/practice": ["SMA"],
 };
 
 export function canAccess(path: string, jenjang?: Jenjang): boolean {

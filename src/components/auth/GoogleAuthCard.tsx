@@ -1,13 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
-import { getAccessToken } from "@/lib/auth";
 import GoogleLoginButton from "./GoogleLoginButton";
-import { useEffect, useState } from "react";
 
 export interface GoogleAuthCardProps {
   mode: "login" | "register";

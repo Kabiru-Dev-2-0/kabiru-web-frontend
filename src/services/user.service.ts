@@ -6,7 +6,7 @@ import type { ExampleApiResult, ExampleMaterial, ExampleMaterialsParams } from "
 export const userService = {
   checkUsername(username: string): Promise<ExampleApiResult<UsernameCheckResult>> {
     const query = new URLSearchParams({ username });
-    return apiRequest<UsernameCheckResult>(`/users/username-availability?${query.toString()}`, { method: "GET", requireAuth: true });
+    return apiRequest<UsernameCheckResult>(`/auth/username-availability?${query.toString()}`, { method: "GET", requireAuth: true });
   },
 
   fetchProfile(): Promise<ExampleApiResult<UserProfile>> {
