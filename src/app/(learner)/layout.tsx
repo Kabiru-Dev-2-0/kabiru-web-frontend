@@ -2,7 +2,11 @@ import Sidebar from "@/components/layout/Sidebar";
 import TopBar from "@/components/layout/TopBar";
 import { LearnerAuthGuard } from "@/components/auth/LearnerAuthGuard";
 
-export default function LearnerLayout({ children }: { children: React.ReactNode }) {
+export default function LearnerLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <LearnerAuthGuard>
       <div className="flex min-h-screen bg-white">
