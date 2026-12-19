@@ -10,10 +10,11 @@ import SandboxTerminal from "./SandboxTerminal";
 import SandboxActions from "./SandboxActions";
 import { AIAgent } from "@/components/ai/AiAgent";
 import { getMockStatus, mockRequestHint } from "@/data/aiAgentMock";
-import type { ChatMessage } from "@/types/aiAgent";
+import type { ChatMessage, HintRequest, HintResult } from "@/types/aiAgent";
+import pyodidePackage from "pyodide/package.json";
 import { useRouter } from "next/navigation";
-import { practiceStudyCaseResultData } from "@/data/practiceStudyCaseResultData";
-import type { StoredPracticeStudyCaseResult } from "@/types/practiceStudyCaseResult";
+import { practiceService, type PracticeAiSubmitResult } from "@/services/practice.service";
+import type { PracticeStudyCaseResult, PracticeStudyCaseResultCriterion, StoredPracticeStudyCaseResult } from "@/types/practiceStudyCaseResult";
 import type { PracticeStudyCase, PracticeStudyCaseQuestion } from "@/types/practiceStudyCase";
 
 const SandboxCodeEditor = dynamic(() => import("./SandboxCodeEditor"), {
@@ -39,6 +40,45 @@ const normalizeOutput = (value: string) =>
     .join("\n")
     .trim();
 
+const scoreDefinitions: Array<{
+  id: string;
+  label: string;
+  chartLabel: string;
+  scoreKey: keyof PracticeAiSubmitResult["aiScore"];
+}> = [
+  { id: "functionality", label: "Fungsionalitas", chartLabel: "Fungsi", scoreKey: "fungsionalitas" },
+  { id: "logic", label: "Logika", chartLabel: "Logika", scoreKey: "logika" },
+  { id: "syntax", label: "Syntax", chartLabel: "Syntax", scoreKey: "syntax" },
+  { id: "code-style", label: "Code Style", chartLabel: "Style", scoreKey: "code_style" },
+  { id: "documentation", label: "Dokumentasi", chartLabel: "Dokumentasi", scoreKey: "dokumentasi" },
+  { id: "concept", label: "Konsep", chartLabel: "Konsep", scoreKey: "konsep" },
+];
+
+function average(values: number[]): number {
+  return Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
+}
+
+function buildStudyCaseResult(studyCase: PracticeStudyCase, evaluations: PracticeAiSubmitResult[]): PracticeStudyCaseResult {
+  const score = average(evaluations.map((evaluation) => evaluation.overallScore));
+  const criteria: PracticeStudyCaseResultCriterion[] = scoreDefinitions.map((definition) => ({
+    id: definition.id,
+    label: definition.label,
+    chartLabel: definition.chartLabel,
+    score: average(evaluations.map((evaluation) => evaluation.aiScore[definition.scoreKey])),
+  }));
+  const rating = score >= 90 ? "Sangat Baik" : score >= 80 ? "Baik" : score >= 65 ? "Cukup" : "Perlu Ditingkatkan";
+
+  return {
+    category: studyCase.category,
+    itemId: studyCase.itemId,
+    level: evaluations[0].level,
+    score,
+    rating,
+    feedback: evaluations.map((evaluation, index) => `${studyCase.questions[index].title}: ${evaluation.aiSuggestion}`).join("\n\n"),
+    criteria,
+  };
+}
+
 export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
   const router = useRouter();
 
@@ -50,6 +90,8 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
 
   const [isRunning, setIsRunning] = useState(false);
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const [completedQuestionIds, setCompletedQuestionIds] = useState<Set<string>>(new Set());
@@ -59,6 +101,8 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
   const [isAgentExpanded, setIsAgentExpanded] = useState(false);
 
   const [wrongAttemptsByQuestion, setWrongAttemptsByQuestion] = useState<Record<string, number>>({});
+
+  const [hintUsageByQuestion, setHintUsageByQuestion] = useState<Record<string, number>>({});
 
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     {
@@ -70,8 +114,6 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
 
   const workerRef = useRef<Worker | null>(null);
 
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   const outputAccumulatorRef = useRef("");
 
   const runIdRef = useRef(0);
@@ -79,10 +121,6 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
   // Bersihkan Worker dan timeout saat meninggalkan halaman.
   useEffect(() => {
     return () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-
       workerRef.current?.terminate();
 
       workerRef.current = null;
@@ -113,13 +151,6 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
     appendTerminalOutput(text);
   };
 
-  const clearRunTimeout = () => {
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
-      timeoutRef.current = null;
-    }
-  };
-
   // Hentikan worker.
   const terminateWorker = () => {
     workerRef.current?.terminate();
@@ -129,8 +160,6 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
 
   // Periksa output setelah program selesai.
   const finishExecution = (question: PracticeStudyCaseQuestion) => {
-    clearRunTimeout();
-
     setIsRunning(false);
 
     const actualOutput = normalizeOutput(outputAccumulatorRef.current);
@@ -175,6 +204,7 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
     switch (message.type) {
       case "status": {
         appendTerminalOutput(message.text ?? "");
+
         break;
       }
 
@@ -189,8 +219,6 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
       }
 
       case "error": {
-        clearRunTimeout();
-
         setIsRunning(false);
 
         setCompletedQuestionIds((previous) => {
@@ -207,6 +235,7 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
         }));
 
         appendTerminalOutput(`Error:\n${message.text ?? "Terjadi kesalahan."}`);
+        terminateWorker();
 
         break;
       }
@@ -215,6 +244,7 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
         appendTerminalOutput(message.text ?? "Program selesai dijalankan.");
 
         finishExecution(question);
+        terminateWorker();
 
         break;
       }
@@ -223,13 +253,11 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
 
   // Buat worker sesuai bahasa pemrograman.
   const createWorker = (): Worker => {
-    if (workerRef.current) {
-      return workerRef.current;
-    }
+    terminateWorker();
 
     const worker =
       studyCase.language === "python"
-        ? new Worker(new URL("../../../workers/python.worker.ts", import.meta.url), { type: "module" })
+        ? new Worker(`/workers/python.worker.js?version=${pyodidePackage.version}`, { type: "module" })
         : new Worker(new URL("../../../workers/javascript.worker.ts", import.meta.url), { type: "module" });
 
     workerRef.current = worker;
@@ -239,11 +267,9 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
 
   // Tombol Uji Coba.
   const handleRun = () => {
-    if (isRunning || isSubmitted) return;
+    if (isRunning || isSubmitting || isSubmitted) return;
 
     const question = activeQuestion;
-
-    clearRunTimeout();
 
     setIsRunning(true);
 
@@ -261,8 +287,6 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
       };
 
       worker.onerror = (event) => {
-        clearRunTimeout();
-
         setIsRunning(false);
 
         setCompletedQuestionIds((previous) => {
@@ -289,31 +313,7 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
         code: currentCode,
       });
 
-      const timeoutDuration = studyCase.language === "python" ? 30000 : 10000;
-
-      timeoutRef.current = setTimeout(() => {
-        terminateWorker();
-
-        setIsRunning(false);
-
-        appendTerminalOutput("Waktu eksekusi habis. Program dihentikan.");
-
-        setCompletedQuestionIds((previous) => {
-          const next = new Set(previous);
-
-          next.delete(question.id);
-
-          return next;
-        });
-
-        setWrongAttemptsByQuestion((previous) => ({
-          ...previous,
-          [question.id]: (previous[question.id] ?? 0) + 1,
-        }));
-      }, timeoutDuration);
     } catch (error) {
-      clearRunTimeout();
-
       setIsRunning(false);
 
       appendTerminalOutput(error instanceof Error ? error.message : String(error));
@@ -329,7 +329,7 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
 
   // Simpan perubahan kode.
   const handleCodeChange = (value: string) => {
-    if (isSubmitted || isRunning) return;
+    if (isSubmitted || isRunning || isSubmitting) return;
 
     setCodes((previous) => ({
       ...previous,
@@ -348,7 +348,7 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
 
   // Navigasi soal.
   const handleStepChange = (index: number) => {
-    if (isRunning || isSubmitted) return;
+    if (isRunning || isSubmitting || isSubmitted) return;
 
     if (index < 0 || index >= studyCase.questions.length) {
       return;
@@ -362,38 +362,53 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
   };
 
   // Submit jawaban.
-  const handleSubmit = () => {
-    if (isRunning || isSubmitted) return;
+  const handleSubmit = async () => {
+    if (isRunning || isSubmitting || isSubmitted) return;
 
-    // Cari data hasil berdasarkan kategori dan materi.
-    const resultTemplate = practiceStudyCaseResultData.find((item) => item.category === studyCase.category && item.itemId === studyCase.itemId);
-
-    if (!resultTemplate) {
-      appendTerminalOutput("Data hasil penilaian untuk materi ini belum tersedia.");
-      return;
-    }
-
-    // Buat data hasil submit.
-    const submission: StoredPracticeStudyCaseResult = {
-      ...resultTemplate,
-      submittedAt: new Date().toISOString(),
-      completedQuestionIds: Array.from(completedQuestionIds),
-    };
-
-    // Simpan hasil selama sesi browser berlangsung.
-    const storageKey = `kabiru:practice-study-case-result:${studyCase.category}:${studyCase.itemId}`;
-
+    setIsSubmitting(true);
+    appendTerminalOutput("Mengirim jawaban untuk dinilai...");
     try {
-      window.sessionStorage.setItem(storageKey, JSON.stringify(submission));
-    } catch {
-      appendTerminalOutput("Hasil tidak dapat disimpan pada sesi browser ini.");
-      return;
+      const evaluations: PracticeAiSubmitResult[] = [];
+      for (const question of studyCase.questions) {
+        evaluations.push(
+          await practiceService.submitCode({
+            soal: `${question.title}\n${question.description}`,
+            expectedOutput: question.expectedOutput,
+            studentCode: codes[question.id] ?? question.starterCode,
+            hintUsage: hintUsageByQuestion[question.id] ?? 0,
+          }),
+        );
+      }
+      const result = buildStudyCaseResult(studyCase, evaluations);
+      const submission: StoredPracticeStudyCaseResult = {
+        ...result,
+        submittedAt: new Date().toISOString(),
+        completedQuestionIds: Array.from(completedQuestionIds),
+      };
+      const storageKey = `kabiru:practice-study-case-result:${studyCase.category}:${studyCase.itemId}`;
+
+      try {
+        window.sessionStorage.setItem(storageKey, JSON.stringify(submission));
+      } catch {
+        throw new Error("Hasil berhasil dinilai, tetapi tidak dapat disimpan pada sesi browser ini.");
+      }
+
+      setIsSubmitted(true);
+      router.push(`/practice/${studyCase.category}/${encodeURIComponent(studyCase.itemId)}/study-case/result`);
+    } catch (error) {
+      appendTerminalOutput(`Gagal mengirim jawaban: ${error instanceof Error ? error.message : String(error)}`);
+    } finally {
+      setIsSubmitting(false);
     }
+  };
 
-    setIsSubmitted(true);
-
-    // Buka halaman hasil.
-    router.push(`/practice/${studyCase.category}/${studyCase.itemId}/study-case/result`);
+  const handleRequestHint = async (request: HintRequest): Promise<HintResult> => {
+    const result = await mockRequestHint(request);
+    setHintUsageByQuestion((previous) => ({
+      ...previous,
+      [request.questionId]: (previous[request.questionId] ?? 0) + 1,
+    }));
+    return result;
   };
 
   // Hasil Studi Kasus
@@ -415,8 +430,8 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
       questionType="fill_blank"
       questionContext={`${activeQuestion.title}: ${activeQuestion.description}`}
       status={getMockStatus(wrongAttemptsByQuestion[activeQuestion.id] ?? 0, isSubmitted || completedQuestionIds.has(activeQuestion.id))}
-      isSubmitting={isRunning}
-      onRequestHint={mockRequestHint}
+      isSubmitting={isRunning || isSubmitting}
+      onRequestHint={handleRequestHint}
       isOpen={isAgentOpen}
       onClose={() => {
         setIsAgentOpen(false);
@@ -452,7 +467,7 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
           {/* Panel Soal dan Editor */}
           <div className="mt-10 grid min-w-0 grid-cols-1 items-stretch gap-8 lg:grid-cols-[331px_minmax(0,1fr)] lg:gap-[38px]">
             {/* Panel Soal */}
-            <SandboxQuestionPanel questions={studyCase.questions} activeIndex={activeIndex} onStepChange={handleStepChange} disabled={isRunning || isSubmitted} />
+            <SandboxQuestionPanel questions={studyCase.questions} activeIndex={activeIndex} onStepChange={handleStepChange} disabled={isRunning || isSubmitting || isSubmitted} />
 
             {/* Editor dan Terminal */}
             <section className="flex h-[476px] min-w-0 flex-col">
@@ -461,7 +476,7 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
                 <SandboxEditorToolbar language={studyCase.language} filename={studyCase.filename} />
 
                 <div className="min-h-0 flex-1">
-                  <SandboxCodeEditor language={studyCase.language} value={currentCode} onChange={handleCodeChange} readOnly={isSubmitted || isRunning} />
+                  <SandboxCodeEditor language={studyCase.language} value={currentCode} onChange={handleCodeChange} readOnly={isSubmitted || isRunning || isSubmitting} />
                 </div>
               </div>
 
@@ -471,7 +486,7 @@ export default function PracticeSandbox({ studyCase }: PracticeSandboxProps) {
           </div>
 
           {/* Tombol Aksi */}
-          <SandboxActions isRunning={isRunning} isSubmitted={isSubmitted} onRun={handleRun} onSubmit={handleSubmit} />
+          <SandboxActions isRunning={isRunning} isSubmitting={isSubmitting} isSubmitted={isSubmitted} onRun={handleRun} onSubmit={handleSubmit} />
         </main>
       </div>
 

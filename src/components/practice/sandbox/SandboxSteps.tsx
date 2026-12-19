@@ -6,7 +6,7 @@ import type { SandboxStepsProps } from "@/types/practiceStudyCase";
 
 export default function SandboxSteps({ questions, activeIndex, onStepChange, disabled = false }: SandboxStepsProps) {
   return (
-    <div className="flex h-[68px] items-start justify-center gap-[16.8px] border-b border-[#A1A1A1]">
+    <div className="flex h-[68px] items-start justify-start gap-[16.8px] border-b border-[#A1A1A1]">
       {questions.map((question, index) => {
         const isActive = activeIndex === index;
 
