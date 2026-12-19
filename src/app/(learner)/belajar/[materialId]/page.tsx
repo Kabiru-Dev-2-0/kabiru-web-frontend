@@ -1,24 +1,17 @@
-import LearningJourneyContent from "@/components/belajar/journey/LearningJourneyContent";
+import LearningJourneyPageContent from "@/components/belajar/journey/LearningJourneyPageContent";
 import DashboardWidgets from "@/components/dashboard/DashboardWidgets";
-
-import { learningJourneyData } from "@/data/learningJourneyData";
 
 interface LearningJourneyPageProps {
   params: Promise<{ materialId: string }>;
 }
 
 export default async function LearningJourneyPage({ params }: LearningJourneyPageProps) {
-  const { materialId: sectionId } = await params;
-
-  const journeyData = {
-    ...learningJourneyData,
-    sectionId: sectionId,
-  };
+  const { materialId: topicId } = await params;
 
   return (
     <div className="grid grid-cols-12 gap-8">
       <div className="col-span-12 space-y-12 xl:col-span-8">
-        <LearningJourneyContent key={sectionId} data={journeyData} />
+        <LearningJourneyPageContent topicId={topicId} />
       </div>
 
       <div className="col-span-12 xl:col-span-4">
