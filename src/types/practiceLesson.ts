@@ -18,6 +18,7 @@ export interface PracticeLesson {
   category: PracticeLessonCategory;
   parentId: string;
   title: string;
+  introduction?: string;
   sections: PracticeLessonSection[];
 }
 

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
+import PracticeLessonMarkdown from "./PracticeLessonMarkdown";
 import PracticeLessonTOC from "./PracticeLessonTOC";
 import PracticeLessonSection from "./PracticeLessonSection";
 
@@ -11,16 +12,12 @@ import type { PracticeLessonPageProps } from "@/types/practiceLesson";
 
 export default function PracticeLessonPage({ lesson }: PracticeLessonPageProps) {
   const firstSectionId = lesson.sections[0]?.id ?? "";
+  const hasTableOfContents = lesson.sections.some((section) => section.label.trim().length > 0);
 
-  const [activeSectionId, setActiveSectionId] = useState(firstSectionId);
-
-  useEffect(() => {
-    const hash = decodeURIComponent(window.location.hash.slice(1));
-
-    const sectionExists = lesson.sections.some((section) => section.id === hash);
-
-    setActiveSectionId(sectionExists ? hash : firstSectionId);
-  }, [lesson.id, firstSectionId, lesson.sections]);
+  const [activeSectionId, setActiveSectionId] = useState(() => {
+    const hash = typeof window === "undefined" ? "" : decodeURIComponent(window.location.hash.slice(1));
+    return lesson.sections.some((section) => section.id === hash) ? hash : firstSectionId;
+  });
 
   const activeSection = lesson.sections.find((section) => section.id === activeSectionId);
 
@@ -51,10 +48,11 @@ export default function PracticeLessonPage({ lesson }: PracticeLessonPageProps) 
       </div>
 
       {/* Layout Daftar Isi dan Konten */}
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[300px_minmax(0,1fr)]">
-        <PracticeLessonTOC sections={lesson.sections} activeSectionId={activeSectionId} onSectionChange={handleSectionChange} />
+      <div className={["grid grid-cols-1 items-start gap-8", hasTableOfContents ? "lg:grid-cols-[300px_minmax(0,1fr)]" : ""].join(" ")}>
+        {hasTableOfContents && <PracticeLessonTOC sections={lesson.sections} activeSectionId={activeSectionId} onSectionChange={handleSectionChange} />}
 
         <section aria-live="polite" className="min-w-0">
+          {lesson.introduction && <PracticeLessonMarkdown markdown={lesson.introduction} showCodeLanguage={lesson.category === "pemrograman"} />}
           {activeSection && <PracticeLessonSection key={`${lesson.id}-${activeSection.id}`} section={activeSection} showCodeLanguage={lesson.category === "pemrograman"} />}
         </section>
       </div>

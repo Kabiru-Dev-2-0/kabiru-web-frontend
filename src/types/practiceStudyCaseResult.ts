@@ -23,7 +23,8 @@ export interface StoredPracticeStudyCaseResult extends PracticeStudyCaseResult {
 }
 
 export interface PracticeStudyCaseResultPageProps {
-  initialResult: PracticeStudyCaseResult;
+  category: StudyCaseCategory;
+  itemId: string;
 }
 
 export interface ResultFeedbackCardProps {

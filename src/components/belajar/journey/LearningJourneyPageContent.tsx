@@ -42,7 +42,8 @@ export default function LearningJourneyPageContent({ topicId }: LearningJourneyP
     );
   }
 
-  const completedMaterials = Math.min(data.topic.progress?.finished ?? 0, data.materials.length);
+  const topic = data.topic;
+  const completedMaterials = Math.min(topic.progress?.finished ?? 0, data.materials.length);
   const journeyData: LearningJourneyData = {
     sectionId: topicId,
     sections:
@@ -50,12 +51,12 @@ export default function LearningJourneyPageContent({ topicId }: LearningJourneyP
         ? [
             {
               id: topicId,
-              section: `Topik ${data.topic.number}`,
-              title: data.topic.title,
+              section: `Topik ${topic.number}`,
+              title: topic.title,
               nodes: data.materials.map((material, index) => ({
                 id: material.id,
                 number: material.number,
-                topicNumber: data.topic.number,
+                topicNumber: topic.number,
                 title: material.title,
                 description: material.description ?? undefined,
                 status: index < completedMaterials ? "completed" : index === completedMaterials ? "current" : "locked",

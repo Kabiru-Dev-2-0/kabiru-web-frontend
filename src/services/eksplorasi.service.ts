@@ -25,11 +25,15 @@ async function getPublished<T extends { status: string; number: number }>(
 }
 
 export const eksplorasiService = {
-  getTopics(level: Jenjang, signal: AbortSignal) {
-    return getPublished<ExplorationTopic>(API_ROUTES.learningTopics, { level }, signal);
+  getTopics(level: Jenjang, signal: AbortSignal, subjectId?: string) {
+    return getPublished<ExplorationTopic>(API_ROUTES.learningTopics, { level, subjectId }, signal);
   },
 
   getMaterials(topicId: string, signal: AbortSignal) {
     return getPublished<ExplorationMaterial>(API_ROUTES.learningMaterials, { topicId }, signal);
+  },
+
+  getPracticeMaterials(level: Jenjang, subjectId: string, signal: AbortSignal) {
+    return getPublished<ExplorationMaterial>(API_ROUTES.learningMaterials, { hasPractice: true, level, subjectId }, signal);
   },
 };
