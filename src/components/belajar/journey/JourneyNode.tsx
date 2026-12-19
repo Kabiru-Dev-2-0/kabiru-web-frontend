@@ -30,7 +30,7 @@ export default function JourneyNode({ data, isOpen = false, onSelect, onClick }:
       {/* Lesson Node */}
       <LessonButton
         status={statusMap[data.status]}
-        number={data.id}
+        number={data.number ?? data.id}
         size={64}
         ariaLabel={data.title}
         onClick={() => {
@@ -53,7 +53,9 @@ export default function JourneyNode({ data, isOpen = false, onSelect, onClick }:
           <ChatBubble placement="bottom" variant={bubbleVariant} size="large" className="min-w-[236px]">
             <div className="flex flex-col gap-5">
               <div className="flex flex-col gap-0.5 text-white">
-                <p className="text-small">Unit {data.id}</p>
+                <p className="text-small">
+                  {`Unit ${data.topicNumber ?? data.number ?? data.id}`}
+                </p>
 
                 <h3 className="text-paragraph font-semibold">{data.title}</h3>
               </div>

@@ -2,6 +2,8 @@ export type JourneyNodeStatus = "completed" | "current" | "locked";
 
 export interface JourneyNodeData {
   id: string | number;
+  number?: number;
+  topicNumber?: number;
   title: string;
   status: JourneyNodeStatus;
   description?: string;
