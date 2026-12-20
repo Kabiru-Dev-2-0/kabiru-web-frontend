@@ -1,10 +1,10 @@
 "use client";
 
 import type { KeyboardEvent } from "react";
-import type { PracticeCategoryId, PracticeTabsProps } from "@/types/practice";
+import type { PracticeTabsProps } from "@/types/practice";
 
 export default function PracticeTabs({ categories, activeCategory, onCategoryChange }: PracticeTabsProps) {
-  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, currentCategory: PracticeCategoryId) => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, currentCategory: string) => {
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") {
       return;
     }

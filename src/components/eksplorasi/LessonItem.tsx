@@ -2,9 +2,12 @@ import Link from "next/link";
 import type { ExplorationMaterial } from "@/data/eksplorasiData";
 
 export default function LessonItem({ material }: { material: ExplorationMaterial }) {
-  const { id, number, title, description, progress } = material;
+  const { topicId, number, title, description, progress } = material;
   return (
-    <Link href={`/belajar/${encodeURIComponent(id)}`} className="box-border flex min-h-[98px] w-full items-center gap-[18px] rounded-[14px] border-2 border-[#E4E4E7] bg-white px-6 py-5 hover:border-primary-default">
+    <Link
+      href={`/belajar/${encodeURIComponent(topicId)}#journey-section-${encodeURIComponent(topicId)}`}
+      className="box-border flex min-h-[98px] w-full items-center gap-[18px] rounded-[14px] border-2 border-[#E4E4E7] bg-white px-6 py-5 hover:border-primary-default"
+    >
       {/* Nomor */}
       <span className="w-6 shrink-0 font-['Encode_Sans'] text-2xl font-normal leading-7 text-[#52525B]">{String(number).padStart(2, "0")}</span>
 

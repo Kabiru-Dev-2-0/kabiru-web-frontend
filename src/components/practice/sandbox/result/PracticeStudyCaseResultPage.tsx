@@ -1,47 +1,91 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 import ResultFeedbackCard from "./ResultFeedbackCard";
 import ResultRadarChart from "./ResultRadarChart";
 import ResultMetricList from "./ResultMetricList";
 import ResultActions from "./ResultActions";
 
-import type { PracticeStudyCaseResult, PracticeStudyCaseResultPageProps, StoredPracticeStudyCaseResult } from "@/types/practiceStudyCaseResult";
+import type { PracticeStudyCaseResultPageProps, StoredPracticeStudyCaseResult } from "@/types/practiceStudyCaseResult";
 
-export default function PracticeStudyCaseResultPage({ initialResult }: PracticeStudyCaseResultPageProps) {
-  const [result, setResult] = useState<PracticeStudyCaseResult>(initialResult);
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
-  useEffect(() => {
-    const storageKey = `kabiru:practice-study-case-result:${initialResult.category}:${initialResult.itemId}`;
+function isStoredResult(value: unknown, category: string, itemId: string): value is StoredPracticeStudyCaseResult {
+  if (!isRecord(value) || value.category !== category || value.itemId !== itemId) return false;
+  if (
+    typeof value.level !== "string" ||
+    typeof value.score !== "number" ||
+    typeof value.rating !== "string" ||
+    typeof value.feedback !== "string" ||
+    typeof value.submittedAt !== "string" ||
+    !Array.isArray(value.completedQuestionIds) ||
+    !value.completedQuestionIds.every((id) => typeof id === "string") ||
+    !Array.isArray(value.criteria)
+  ) {
+    return false;
+  }
 
+  return value.criteria.every(
+    (criterion) =>
+      isRecord(criterion) &&
+      typeof criterion.id === "string" &&
+      typeof criterion.label === "string" &&
+      typeof criterion.chartLabel === "string" &&
+      typeof criterion.score === "number",
+  );
+}
+
+export default function PracticeStudyCaseResultPage({ category, itemId }: PracticeStudyCaseResultPageProps) {
+  const storageKey = `kabiru:practice-study-case-result:${category}:${itemId}`;
+  const subscribe = useCallback((onStoreChange: () => void) => {
+    window.addEventListener("storage", onStoreChange);
+    return () => window.removeEventListener("storage", onStoreChange);
+  }, []);
+  const getSnapshot = useCallback(() => {
     try {
-      const storedValue = window.sessionStorage.getItem(storageKey);
-
-      if (!storedValue) return;
-
-      const storedResult = JSON.parse(storedValue) as StoredPracticeStudyCaseResult;
-
-      // Pastikan hasil yang dibaca memang milik materi ini.
-      if (
-        storedResult.category !== initialResult.category ||
-        storedResult.itemId !== initialResult.itemId ||
-        !Array.isArray(storedResult.criteria) ||
-        typeof storedResult.score !== "number" ||
-        typeof storedResult.feedback !== "string"
-      ) {
-        return;
-      }
-
-      setResult(storedResult);
-    } catch (error) {
-      console.error("Gagal membaca hasil studi kasus:", error);
+      return window.sessionStorage.getItem(storageKey) ?? "";
+    } catch {
+      return "__session_storage_unavailable__";
     }
-  }, [initialResult.category, initialResult.itemId]);
-
-  const reviewHref = `/practice/${result.category}/${result.itemId}`;
-
+  }, [storageKey]);
+  const storedValue = useSyncExternalStore(subscribe, getSnapshot, () => null);
+  const reviewHref = `/practice/${category}/${encodeURIComponent(itemId)}`;
   const continueHref = "/practice";
+  let result: StoredPracticeStudyCaseResult | null = null;
+  let loadError: string | null = null;
+
+  if (storedValue === "") {
+    loadError = "Hasil penilaian tidak ditemukan. Silakan submit studi kasus terlebih dahulu.";
+  } else if (storedValue === "__session_storage_unavailable__") {
+    loadError = "Hasil penilaian tidak dapat dibaca dari sesi browser ini.";
+  } else if (storedValue !== null) {
+    try {
+      const parsedValue: unknown = JSON.parse(storedValue);
+      if (isStoredResult(parsedValue, category, itemId)) {
+        result = parsedValue;
+      } else {
+        loadError = "Format hasil penilaian tidak valid.";
+      }
+    } catch {
+      loadError = "Format hasil penilaian tidak valid.";
+    }
+  }
+
+  if (loadError) {
+    return (
+      <main className="mx-auto flex min-h-[50vh] max-w-3xl flex-col items-center justify-center gap-8 px-4 text-center">
+        <p role="alert" className="text-lg text-[#3F3F46]">{loadError}</p>
+        <ResultActions reviewHref={reviewHref} continueHref={continueHref} />
+      </main>
+    );
+  }
+
+  if (!result) {
+    return <div role="status" className="flex min-h-[50vh] items-center justify-center text-[#71717A]">Memuat hasil penilaian...</div>;
+  }
 
   return (
     <main className="mx-auto max-w-[1440px] px-4 pb-14 pt-[58px] text-center">

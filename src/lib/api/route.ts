@@ -9,11 +9,15 @@ const API_ROUTES = {
 
   studentProfile: "/students/me/profile",
 
+  learningSubjects: "/learning/subjects",
+
   learningTopics: "/learning/topics",
 
   learningMaterials: "/learning/materials",
 
   learningMaterialDetail: (materialId: string) => `/learning/materials/${encodeURIComponent(materialId)}`,
+
+  aiSubmit: "/ai/submit",
 } as const;
 
 export default API_ROUTES;

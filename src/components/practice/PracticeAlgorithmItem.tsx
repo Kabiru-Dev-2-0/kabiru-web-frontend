@@ -5,9 +5,10 @@ import type { PracticeAlgorithmItemProps } from "@/types/practice";
 
 export default function PracticeAlgorithmItem({ item }: PracticeAlgorithmItemProps) {
   const number = String(item.order).padStart(2, "0");
+  const category = item.category ?? "algoritma";
 
   return (
-    <Link href={`/practice/algoritma/${item.id}`} className="group block min-w-0" aria-label={`Buka materi ${item.title}`}>
+    <Link href={`/practice/${category}/${item.id}`} className="group block min-w-0" aria-label={`Buka materi ${item.title}`}>
       <Card
         padding={20}
         color="#FFFFFF"

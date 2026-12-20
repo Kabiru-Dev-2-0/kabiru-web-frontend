@@ -44,6 +44,7 @@ export interface SandboxTerminalProps {
 
 export interface SandboxActionsProps {
   isRunning: boolean;
+  isSubmitting: boolean;
   isSubmitted: boolean;
   onRun: () => void;
   onSubmit: () => void;

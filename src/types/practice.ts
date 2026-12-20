@@ -5,7 +5,7 @@ export type ProgrammingLanguageIconKey = "python" | "php" | "javascript";
 export type PracticeProgressStatus = "in-progress" | "not-started";
 
 export interface PracticeCategory {
-  id: PracticeCategoryId;
+  id: string;
   label: string;
   title: string;
   description: string;
@@ -16,6 +16,7 @@ export interface PracticeAlgorithmTopic {
   order: number;
   title: string;
   description: string;
+  category?: PracticeCategoryId;
 }
 
 export interface PracticeProgrammingLanguage {
@@ -42,8 +43,8 @@ export interface PracticeHeaderProps {
 
 export interface PracticeTabsProps {
   categories: PracticeCategory[];
-  activeCategory: PracticeCategoryId;
-  onCategoryChange: (category: PracticeCategoryId) => void;
+  activeCategory: string;
+  onCategoryChange: (category: string) => void;
 }
 
 export interface PracticePageContentProps {

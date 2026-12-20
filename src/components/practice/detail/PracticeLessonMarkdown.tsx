@@ -10,6 +10,7 @@ import rehypeHighlight from "rehype-highlight";
 import PracticeCodeBlock from "./PracticeCodeBlock";
 import PracticeInformationBlock from "./PracticeInformationBlock";
 
+import { formatMarkdownBlocks } from "@/lib/markdown";
 import type { PracticeLessonMarkdownProps } from "@/types/practiceLesson";
 
 // Memeriksa apakah sebuah elemen memiliki konten yang tidak kosong.
@@ -83,8 +84,35 @@ export default function PracticeLessonMarkdown({ markdown, showCodeLanguage }: P
       // Ambil teks bold sebagai judul badge.
       const title = titleIndex >= 0 ? findFirstStrong(content[titleIndex]) : "Informasi";
 
-      // Sisakan elemen selain paragraf judul.
-      const body = titleIndex >= 0 ? content.filter((_, index) => index !== titleIndex) : content;
+      let body = content;
+      if (titleIndex >= 0) {
+        const titleParagraph = content[titleIndex];
+        let remainingTitleParagraph: Exclude<ReactNode, boolean | null | undefined>[] = [];
+
+        if (isValidElement<{ children?: ReactNode }>(titleParagraph)) {
+          const paragraphChildren = Children.toArray(titleParagraph.props.children);
+          const strongIndex = paragraphChildren.findIndex(
+            (child) => isValidElement<{ children?: ReactNode }>(child) && child.type === "strong",
+          );
+          if (strongIndex >= 0) {
+            const remainingChildren: Exclude<ReactNode, boolean | null | undefined>[] = [];
+            paragraphChildren.forEach((child, index) => {
+              if (index !== strongIndex && child !== null && child !== undefined && typeof child !== "boolean") {
+                remainingChildren.push(child);
+              }
+            });
+            if (hasContent(remainingChildren)) {
+              remainingTitleParagraph = [
+                <p key="information-body" className="mb-4 text-base leading-[1.6] text-[#27272A] last:mb-0">
+                  {remainingChildren}
+                </p>,
+              ];
+            }
+          }
+        }
+
+        body = content.flatMap((child, index) => (index === titleIndex ? remainingTitleParagraph : [child]));
+      }
 
       return <PracticeInformationBlock title={title}>{body}</PracticeInformationBlock>;
     },
@@ -121,7 +149,11 @@ export default function PracticeLessonMarkdown({ markdown, showCodeLanguage }: P
     },
 
     // Heading pada Markdown
+    h1: ({ children }) => <h1 className="mb-5 mt-7 text-3xl font-semibold text-[#3A3F48] first:mt-0">{children}</h1>,
     h2: ({ children }) => <h2 className="mb-4 mt-7 text-2xl font-semibold text-[#3A3F48] first:mt-0">{children}</h2>,
+    h3: ({ children }) => <h3 className="mb-3 mt-6 text-xl font-semibold text-[#3A3F48]">{children}</h3>,
+    h4: ({ children }) => <h4 className="mb-3 mt-5 text-lg font-semibold text-[#3A3F48]">{children}</h4>,
+    hr: () => <hr className="my-6 border-[#E4E4E7]" />,
 
     // Table
     table: ({ children }) => (
@@ -140,7 +172,7 @@ export default function PracticeLessonMarkdown({ markdown, showCodeLanguage }: P
   return (
     <div className="flex flex-col gap-5">
       <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]} components={components}>
-        {markdown}
+        {formatMarkdownBlocks(markdown)}
       </ReactMarkdown>
     </div>
   );
