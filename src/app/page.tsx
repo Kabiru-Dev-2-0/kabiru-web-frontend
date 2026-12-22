@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   Bot,
   TrendingUp,
@@ -10,9 +12,53 @@ import {
   Lightbulb,
   Megaphone,
   BookOpen,
+  Loader2,
 } from "lucide-react";
+import { clearAuthSession, getAccessToken, getRefreshToken } from "@/lib/auth";
+import { getProfile, refreshProfile } from "@/lib/user";
 
 export default function LandingPage() {
+  const router = useRouter();
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    async function checkAuthStatus() {
+      const hasToken = Boolean(getAccessToken() || getRefreshToken());
+      if (!hasToken) {
+        if (active) setIsCheckingAuth(false);
+        return;
+      }
+
+      const fresh = await refreshProfile();
+      const profile = fresh ?? getProfile();
+      if (!active) return;
+
+      if (!profile) {
+        clearAuthSession();
+        setIsCheckingAuth(false);
+        return;
+      }
+
+      router.replace(profile.onboardingCompleted ? "/dashboard" : "/onboarding");
+    }
+
+    void checkAuthStatus();
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
+  if (isCheckingAuth) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <Loader2 className="h-6 w-6 animate-spin text-primary-default" />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-white font-sans flex flex-col selection:bg-primary-default selection:text-white">
       {/* ========================================================= */}

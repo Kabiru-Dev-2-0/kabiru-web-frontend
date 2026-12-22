@@ -1,6 +1,8 @@
 import { dashboardData, mockAiBannerData } from "@/data/dashboardData";
 import { progressPercent } from "@/lib/progress";
+import { getProfile } from "@/lib/user";
 import { dashboardService } from "@/services/dashboard.service";
+import type { Jenjang } from "@/types/auth";
 import type {
   AiBannerData,
   DashboardApiResponse,
@@ -104,9 +106,10 @@ function formatDashboardApiResult(
   return formatDashboardData(result.body.data, baseAiBanner);
 }
 
-export async function fetchDashboard(): Promise<
+export async function fetchDashboard(level?: Jenjang): Promise<
   Pick<DashboardApiResponse, "aiBanner" | "inProgressSection" | "completedSection">
 > {
-  const data = await dashboardService.getDashboard();
+  const userLevel = level ?? getProfile()?.educationLevel;
+  const data = await dashboardService.getDashboard(userLevel);
   return formatDashboardApiResult(data, dashboardData.aiBanner);
 }

@@ -1,7 +1,7 @@
 import type { ExampleApiMeta, ExampleApiResult } from "@/types/example";
 
 import { getDevActorHeaders } from "./roles";
-import { getAccessToken } from "../auth";
+import { getAccessToken, refreshAccessToken } from "../auth";
 
 /**
  * Tipe query parameter API.
@@ -137,12 +137,17 @@ export async function apiRequest<T>(endpoint: string, options: ApiRequestOptions
   }
 
   if (requireAuth) {
-    const token = getAccessToken();
-    if (!token) throw new ApiError("UNAUTHENTICATED", 401, "Sesi tidak ditemukan. Silakan masuk terlebih dahulu.");
+    let token = getAccessToken();
+    if (!token) {
+      token = await refreshAccessToken();
+    }
+    if (!token) {
+      throw new ApiError("Sesi tidak ditemukan. Silakan masuk terlebih dahulu.", 401, "UNAUTHENTICATED");
+    }
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(url, {
+  let response = await fetch(url, {
     ...fetchOptions,
 
     method: fetchOptions.method ?? (requestBody === undefined ? "GET" : "POST"),
@@ -152,6 +157,20 @@ export async function apiRequest<T>(endpoint: string, options: ApiRequestOptions
 
     cache: fetchOptions.cache ?? "no-store",
   });
+
+  if (response.status === 401 && requireAuth) {
+    const newToken = await refreshAccessToken();
+    if (newToken) {
+      headers.set("Authorization", `Bearer ${newToken}`);
+      response = await fetch(url, {
+        ...fetchOptions,
+        method: fetchOptions.method ?? (requestBody === undefined ? "GET" : "POST"),
+        headers,
+        body,
+        cache: fetchOptions.cache ?? "no-store",
+      });
+    }
+  }
 
   // Membaca response.
   const responseText = await response.text();

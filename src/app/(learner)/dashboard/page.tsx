@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
+import { useProfile } from "@/components/auth/LearnerAuthGuard";
 import AIBanner from "@/components/dashboard/AiBanner";
 import DashboardWidgets from "@/components/dashboard/DashboardWidgets";
 import ModuleSection from "@/components/dashboard/ModuleSection";
-import { Alert } from "@/components/ui/Alert";
-import { Button } from "@/components/ui/Button";
+import { ApiError } from "@/lib/api/client";
 import { fetchDashboard } from "@/lib/dashboard";
 import type { DashboardApiResponse } from "@/types/dashboard";
 
@@ -16,27 +17,31 @@ type DashboardContent = Pick<
 >;
 
 export default function Dashboard() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const profile = useProfile();
   const [data, setData] = useState<DashboardContent | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const loadDashboard = useCallback(async () => {
     setIsLoading(true);
-    setErrorMessage(null);
 
     try {
-      const result = await fetchDashboard();
+      const result = await fetchDashboard(profile.educationLevel);
       setData(result);
     } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Terjadi kesalahan saat memuat data dashboard.";
-      setErrorMessage(message);
+      const status = error instanceof ApiError ? error.status : 500;
+      if (status === 401) {
+        router.replace("/401");
+      } else if (status === 404) {
+        router.replace("/404");
+      } else {
+        router.replace(`/500?from=${encodeURIComponent(pathname)}`);
+      }
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [pathname, profile.educationLevel, router]);
 
   useEffect(() => {
     void loadDashboard();
@@ -48,22 +53,6 @@ export default function Dashboard() {
     <div className="grid grid-cols-12 gap-8">
       {/* Kolom Kiri: Konten Pembelajaran Utama */}
       <div className="col-span-8 space-y-8">
-        {errorMessage && (
-          <div className="space-y-3">
-            <Alert
-              variant="fail"
-              title="Gagal memuat data dashboard"
-              description={errorMessage}
-              width="100%"
-            />
-            <div>
-              <Button variant="primary-outline" onClick={loadDashboard}>
-                Coba Lagi
-              </Button>
-            </div>
-          </div>
-        )}
-
         <AIBanner data={aiBanner} />
 
         <hr className="border-border-surface" />
