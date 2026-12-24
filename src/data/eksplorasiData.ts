@@ -15,6 +15,7 @@ export interface ExplorationMaterial {
   title: string;
   description: string | null;
   status: string;
+  publishedTestCount?: number;
   progress?: Progress;
 }
 

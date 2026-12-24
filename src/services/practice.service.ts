@@ -14,14 +14,26 @@ export interface PracticeMaterialTestCase {
   expectedOutput: string;
 }
 
+export interface PracticeMaterialHintSummary {
+  id: string;
+  level: number;
+  type: string;
+}
+
 export interface PracticeMaterialTest {
   id: string;
+  materialId?: string;
+  number?: number;
   title: string;
   questionType: string;
   prompt: string;
   points: number;
+  difficulty?: string;
+  bloomLevel?: string;
+  maxAttempts?: number | null;
   payload?: Record<string, unknown> | null;
   sampleTestCases?: PracticeMaterialTestCase[];
+  availableHints?: PracticeMaterialHintSummary[];
 }
 
 export interface PracticeMaterialDetail {
@@ -66,9 +78,13 @@ export interface PracticeContent {
   studyCase: PracticeStudyCase | null;
 }
 
+export interface PracticeMaterialItem extends ExplorationMaterial {
+  practiceCount: number;
+}
+
 export interface PracticeSubjectContent {
   topics: ExplorationTopic[];
-  materials: ExplorationMaterial[];
+  materials: PracticeMaterialItem[];
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -147,28 +163,53 @@ function isPracticeAiSubmitResult(value: unknown): value is PracticeAiSubmitResu
   );
 }
 
-function resolveLanguage(category: StudyCaseCategory, title: string): PracticeStudyCase["language"] {
+export function normalizeEducationLevel(level?: string | null): Jenjang {
+  const upper = level?.trim().toUpperCase();
+  if (upper === "SD" || upper === "SMP" || upper === "SMA") {
+    return upper;
+  }
+  return "SMA";
+}
+
+function resolveLanguage(
+  category: StudyCaseCategory,
+  title: string,
+  tests: PracticeMaterialTest[],
+): PracticeStudyCase["language"] {
+  for (const test of tests) {
+    const rawLang = test.payload && typeof test.payload.language === "string" ? test.payload.language.toLowerCase() : "";
+    if (rawLang === "javascript" || rawLang === "js") return "javascript";
+    if (rawLang === "python" || rawLang === "py") return "python";
+  }
+
   if (category === "algoritma") return "python";
 
   const normalizedTitle = title.toLowerCase();
-  return normalizedTitle.includes("javascript") || normalizedTitle === "js" ? "javascript" : "python";
+  return normalizedTitle.includes("javascript") || /\bjs\b/.test(normalizedTitle) ? "javascript" : "python";
 }
 
 function toPracticeQuestion(material: PracticeMaterialDetail, test: PracticeMaterialTest): PracticeStudyCaseQuestion | null {
   const testCases = (test.sampleTestCases ?? []).filter((testCase) => typeof testCase.expectedOutput === "string");
-  if (testCases.length === 0) return null;
+  const payloadExpectedOutput =
+    test.payload && typeof test.payload.expectedOutput === "string" ? test.payload.expectedOutput : "";
+
+  if (testCases.length === 0 && !payloadExpectedOutput) return null;
 
   const examples = testCases
     .map((testCase) => `Input: ${testCase.input}\nOutput: ${testCase.expectedOutput}`)
     .join("\n\n");
   const description = [test.prompt, examples ? `Contoh kasus:\n${examples}` : ""].filter(Boolean).join("\n\n");
   const starterCode = test.payload && typeof test.payload.starterCode === "string" ? test.payload.starterCode : "";
+  const expectedOutput =
+    testCases.length > 0
+      ? testCases.map((testCase) => testCase.expectedOutput).join("\n")
+      : payloadExpectedOutput;
 
   return {
     id: `${material.id}:${test.id}`,
     title: test.title,
     description,
-    expectedOutput: testCases.map((testCase) => testCase.expectedOutput).join("\n"),
+    expectedOutput,
     starterCode,
   };
 }
@@ -187,10 +228,23 @@ async function getMaterialDetail(materialId: string, signal: AbortSignal): Promi
   return detail;
 }
 
+async function getMaterialPractices(materialId: string, signal: AbortSignal): Promise<PracticeMaterialTest[]> {
+  const { body } = await apiRequest<unknown>(API_ROUTES.learningMaterialPractices(materialId), {
+    requireAuth: true,
+    signal,
+  });
+
+  if (!Array.isArray(body.data) || !body.data.every(isPracticeMaterialTest)) {
+    throw new Error("Daftar soal Practice materi dari API tidak valid.");
+  }
+
+  return body.data;
+}
+
 export const practiceService = {
-  async getSubjects(level: Jenjang, signal: AbortSignal): Promise<SubjectItem[]> {
+  async getSubjects(level: Jenjang | string | undefined, signal: AbortSignal): Promise<SubjectItem[]> {
     const { body } = await apiRequest<unknown>(API_ROUTES.learningSubjects, {
-      query: { level },
+      query: { level: normalizeEducationLevel(level) },
       requireAuth: true,
       signal,
     });
@@ -202,23 +256,68 @@ export const practiceService = {
     return body.data;
   },
 
-  async getSubjectPractice(level: Jenjang, subjectId: string, signal: AbortSignal): Promise<PracticeSubjectContent> {
-    const [topics, materials] = await Promise.all([
-      eksplorasiService.getTopics(level, signal, subjectId),
-      eksplorasiService.getPracticeMaterials(level, subjectId, signal),
-    ]);
+  async getSubjectPractice(
+    level: Jenjang | string | undefined,
+    subjectId: string | undefined,
+    signal: AbortSignal,
+  ): Promise<PracticeSubjectContent> {
+    const normalizedLevel = normalizeEducationLevel(level);
+    const topics = await eksplorasiService.getTopics(normalizedLevel, signal, subjectId);
 
-    return { topics, materials };
+    if (topics.length === 0) {
+      return { topics: [], materials: [] };
+    }
+
+    const materialsByTopic = await Promise.all(
+      topics.map((topic) => eksplorasiService.getMaterials(topic.id, signal)),
+    );
+
+    const allMaterials = materialsByTopic.flat();
+    const candidates = allMaterials.filter((material) => (material.publishedTestCount ?? 0) > 0);
+
+    const practiceEntries = await Promise.all(
+      candidates.map(async (material) => {
+        const practices = await getMaterialPractices(material.id, signal);
+        return { material, practiceCount: practices.length };
+      }),
+    );
+
+    const practiceMaterials: PracticeMaterialItem[] = practiceEntries
+      .filter((entry) => entry.practiceCount > 0)
+      .map((entry) => ({
+        ...entry.material,
+        practiceCount: entry.practiceCount,
+      }));
+
+    return { topics, materials: practiceMaterials };
+  },
+
+  async getTestDetail(testId: string, signal: AbortSignal): Promise<PracticeMaterialTest> {
+    const { body } = await apiRequest<unknown>(API_ROUTES.learningTestDetail(testId), {
+      requireAuth: true,
+      signal,
+    });
+
+    if (!isPracticeMaterialTest(body.data)) {
+      throw new Error("Detail soal Practice dari API tidak valid.");
+    }
+
+    return body.data;
   },
 
   async getContent(category: PracticeLessonCategory, itemId: string, signal: AbortSignal): Promise<PracticeContent> {
-    const material = await getMaterialDetail(itemId, signal);
+    const [material, practices] = await Promise.all([
+      getMaterialDetail(itemId, signal),
+      getMaterialPractices(itemId, signal).catch(() => [] as PracticeMaterialTest[]),
+    ]);
+
     const studyCaseCategory: StudyCaseCategory = category;
     const title = material.title;
-    const questions = material.tests
+    const practiceSource = practices.length > 0 ? practices : material.tests;
+    const questions = practiceSource
       .map((test) => toPracticeQuestion(material, test))
       .filter((question): question is PracticeStudyCaseQuestion => question !== null);
-    const language = resolveLanguage(studyCaseCategory, title);
+    const language = resolveLanguage(studyCaseCategory, title, practiceSource);
 
     const studyCase: PracticeStudyCase | null =
       questions.length > 0

@@ -32,8 +32,4 @@ export const eksplorasiService = {
   getMaterials(topicId: string, signal: AbortSignal) {
     return getPublished<ExplorationMaterial>(API_ROUTES.learningMaterials, { topicId }, signal);
   },
-
-  getPracticeMaterials(level: Jenjang, subjectId: string, signal: AbortSignal) {
-    return getPublished<ExplorationMaterial>(API_ROUTES.learningMaterials, { hasPractice: true, level, subjectId }, signal);
-  },
 };

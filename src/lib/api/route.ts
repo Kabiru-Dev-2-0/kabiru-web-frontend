@@ -17,6 +17,12 @@ const API_ROUTES = {
 
   learningMaterialDetail: (materialId: string) => `/learning/materials/${encodeURIComponent(materialId)}`,
 
+  learningMaterialPractices: (materialId: string) => `/learning/materials/${encodeURIComponent(materialId)}/practices`,
+
+  learningTestDetail: (testId: string) => `/learning/tests/${encodeURIComponent(testId)}`,
+
+  learningChallenges: "/learning/challenges",
+
   aiSubmit: "/ai/submit",
 } as const;
 
