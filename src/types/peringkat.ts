@@ -1,16 +1,22 @@
 import { DashboardWidgetsData } from "./dashboard";
 
-export interface LeaderboardUser {
-  rank: number;
-  username: string;
-  exp: number;
-  avatar: string;
+export interface Leaderboard {
+  position: number;
+  fullName: string;
+  totalExp: number;
+  avatarUrl: string | null;
   trend?: 'up' | 'down' | 'same';
   isCurrentUser?: boolean;
 }
 
-export interface PeringkatAPIResponse {
-    topThree: LeaderboardUser[],
-    leaderboards: LeaderboardUser[],
-    widgets: DashboardWidgetsData
+export type LeaderboardUser = Leaderboard;
+
+export interface PeringkatData {
+    topThree: Leaderboard[],
+    leaderboards: Leaderboard[]
+}
+
+export interface PeringkatParam {
+  limit?: number,
+  page?: number
 }

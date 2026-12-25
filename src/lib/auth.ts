@@ -47,21 +47,41 @@ export async function logout(): Promise<void> {
   }
 }
 
-export async function refreshAccessToken() {
-  const refreshToken = getRefreshToken();
-  if (!refreshToken) return;
+let refreshPromise: Promise<string | null> | null = null;
 
-  try {
-    const res = await authService.refresh(refreshToken);
-    if (!res?.body.data?.accessToken) return clearAuthSession();
+export async function refreshAccessToken(): Promise<string | null> {
+  if (refreshPromise) return refreshPromise;
 
-    saveAuthSession({
-      accessToken: res.body.data.accessToken,
-      refreshToken: res.body.data.refreshToken,
-    });
-  } catch {
-    return null;
-  }
+  refreshPromise = (async () => {
+    const refreshToken = getRefreshToken();
+    if (!refreshToken) {
+      clearAuthSession();
+      return null;
+    }
+
+    try {
+      const res = await authService.refresh(refreshToken);
+      const tokens = res?.body.data;
+      if (!tokens?.accessToken) {
+        clearAuthSession();
+        return null;
+      }
+
+      saveAuthSession({
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken ?? refreshToken,
+      });
+
+      return tokens.accessToken;
+    } catch {
+      clearAuthSession();
+      return null;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+
+  return refreshPromise;
 }
 
 export async function saveOnboard(payload: OnboardPayload) {

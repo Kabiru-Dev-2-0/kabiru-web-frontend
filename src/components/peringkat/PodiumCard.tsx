@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_AVATAR } from "@/lib/peringkat/constant";
 import { LeaderboardUser } from "@/types/peringkat";
 
 interface Props {
@@ -35,7 +36,7 @@ export const PodiumCard = ({ user, color, height, avatarSrc }: Props) => {
   };
 
   // Pilih gambar trophy sesuai rank, kalau di luar 1-3 fallback ke null (tidak tampil)
-  const trophyImgSrc = trophyImages[user.rank] || null;
+  const trophyImgSrc = trophyImages[user.position] || null;
 
   let avatarContainerClass = "flex flex-col items-center z-10";
   let avatarContainerStyle = { left: 0, right: 0, marginLeft: "auto", marginRight: "auto" };
@@ -53,16 +54,18 @@ export const PodiumCard = ({ user, color, height, avatarSrc }: Props) => {
       <div className={`${avatarContainerClass} w-full`} style={avatarContainerStyle}>
         {trophyImgSrc && (
           <div className="relative w-[42px] h-[42px] mb-[6px] flex items-center justify-center">
-            <img src={trophyImgSrc} alt={`Trophy ${user.rank}`} className="w-[42px] h-[42px] object-contain" />
+            <img src={trophyImgSrc} alt={`Trophy ${user.position}`} className="w-[42px] h-[42px] object-contain" />
           </div>
         )}
         {/* Avatar */}
-        <img src={user.avatar} alt={user.username} className={`w-[56px] h-[56px] ${avatarBorder[color]} ring-2 ring-white rounded-full`} />
+        <img src={user.avatarUrl ?? DEFAULT_AVATAR} alt={user.fullName} className={`w-[56px] h-[56px] ${avatarBorder[color]} ring-2 bg-white ring-white rounded-full`} />
       </div>
 
-      <div className={`rounded-lg w-full flex flex-col items-center gap-[8px] ${heightClasses[height]} ${colorClasses[color]} justify-center p-2 shadow-md`}>
-        <p className="text-lg text-white text-center">{user.username}</p>
-        <p className="text-2xl font-extrabold text-white">{user.exp}</p>
+      <div className={`rounded-lg w-full flex flex-col items-center gap-[8px] ${heightClasses[height]} ${colorClasses[color]} justify-center p-2 shadow-md overflow-hidden`}>
+        <p title={user.fullName} className="w-full truncate text-lg text-white text-center">
+          {user.fullName}
+        </p>
+        <p className="text-2xl font-extrabold text-white">{user.totalExp}</p>
       </div>
       {/* Card */}
       {/* <Card className={`w-full ${colorClasses[color]}`} radius="lg">

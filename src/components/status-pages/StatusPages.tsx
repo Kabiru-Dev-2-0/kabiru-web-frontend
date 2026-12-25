@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
@@ -5,6 +7,11 @@ import { MessageCircle } from "lucide-react";
 import TopBar from "@/components/layout/TopBar";
 
 type Audience = "guest" | "learner";
+
+interface StatusPageProps {
+  audience?: Audience;
+  embedded?: boolean;
+}
 
 /* =====================================================
    PUBLIC HEADER
@@ -213,7 +220,7 @@ function ServerErrorIllustration() {
    404 PAGE
 ===================================================== */
 
-export function NotFoundStatusPage({ audience }: { audience: Audience }) {
+export function NotFoundStatusPage({ audience = "learner" }: { audience?: Audience }) {
   const isGuest = audience === "guest";
 
   const description = isGuest
@@ -222,12 +229,12 @@ export function NotFoundStatusPage({ audience }: { audience: Audience }) {
 
   return (
     <div className="min-h-screen bg-[#FCFDFD]">
-      {isGuest ? <PublicHeader /> : <LearnerHeader />}
+      {/* {isGuest ? <PublicHeader /> : <LearnerHeader />} */}
 
       <main className={["relative", isGuest ? "min-h-[786px]" : "min-h-[800px]"].join(" ")}>
         <div
           className={[
-            "grid grid-cols-1 gap-10 px-6 py-14 items-center", // <--- Tambahkan items-center di sini
+            "grid grid-cols-1 gap-10 px-6 py-14 items-center",
             "lg:ml-[4.44vw] lg:mr-[4.44vw]",
             "lg:grid-cols-[317px_minmax(0,1fr)]",
             "lg:gap-[250px] lg:px-0 lg:py-0",
@@ -258,10 +265,72 @@ export function NotFoundStatusPage({ audience }: { audience: Audience }) {
 }
 
 /* =====================================================
+   401 PAGE
+===================================================== */
+
+export function UnauthorizedStatusPage({ audience = "learner" }: { audience?: Audience }) {
+  const isGuest = audience === "guest";
+  const backHref = isGuest ? "/" : "/dashboard";
+  const backLabel = isGuest ? "Beranda" : "Dashboard";
+
+  return (
+    <div className="min-h-screen bg-[#FCFDFD]">
+      {/* {isGuest ? <PublicHeader /> : <LearnerHeader />} */}
+
+      <main className={["flex flex-col items-center px-6", isGuest ? "min-h-[786px] pt-[50px]" : "min-h-[800px] pt-[82px]"].join(" ")}>
+        {/* Ilustrasi */}
+        <ServerErrorIllustration />
+
+        {/* Angka 401 dan label */}
+        <div className="relative mt-[10px] flex h-[174px] w-[343px] items-center justify-center">
+          <span className="flex h-[154px] w-[323px] items-center justify-center font-sans text-[150px] font-semibold leading-none text-[#277BC0] [text-shadow:0px_6px_0px_#2370AF]">
+            401
+          </span>
+
+          <span className="absolute left-[205px] top-[-16px] flex h-[32px] w-[156px] rotate-[10deg] items-center justify-center rounded-full border-[3px] border-[#E8A200] bg-[#FFB200] px-2 text-[13px] font-bold leading-[19px] text-white shadow-[0_4px_0_#E8A200]">
+            UNAUTHORIZED!
+          </span>
+        </div>
+
+        {/* Deskripsi */}
+        <p className="mt-5 max-w-[619px] text-center font-sans text-xl font-normal leading-[1.5] text-[#27272A]">
+          Sesi kamu sudah berakhir atau kamu belum memiliki akses ke halaman ini. Yuk masuk kembali untuk melanjutkan belajarmu.
+        </p>
+
+        {/* Actions */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-[27px]">
+          <Link
+            href="/login"
+            className="inline-flex h-[45px] min-w-[140px] items-center justify-center rounded-lg border-[3px] border-[#2370AF] bg-[#277BC0] px-5 font-sans text-xs font-semibold text-white no-underline shadow-[0_6px_0_#2370AF] transition-transform hover:-translate-y-0.5"
+          >
+            Masuk Kembali
+          </Link>
+
+          <Link
+            href={backHref}
+            className="inline-flex h-[45px] w-[180px] items-center justify-center rounded-lg border-[3px] border-[#277BC0] bg-[rgba(240,241,243,0.2)] px-3 font-sans text-xs font-semibold text-[#277BC0] no-underline shadow-[0_6px_0_#2370AF] transition-transform hover:-translate-y-0.5"
+          >
+            Kembali ke {backLabel}
+          </Link>
+        </div>
+      </main>
+
+      {isGuest && <PublicFooter />}
+    </div>
+  );
+}
+
+/* =====================================================
    500 PAGE
 ===================================================== */
 
-export function ServerErrorStatusPage({ audience }: { audience: Audience }) {
+export function ServerErrorStatusPage({
+  audience = "learner",
+  onRetry,
+}: {
+  audience?: Audience;
+  onRetry?: () => void;
+}) {
   const isGuest = audience === "guest";
 
   const retryHref = isGuest ? "/preview/500-guest" : "/preview/500-learner";
@@ -275,9 +344,9 @@ export function ServerErrorStatusPage({ audience }: { audience: Audience }) {
 
   return (
     <div className="min-h-screen bg-[#FCFDFD]">
-      {isGuest ? <PublicHeader /> : <LearnerHeader />}
+      {/* {isGuest ? <PublicHeader /> : <LearnerHeader />} */}
 
-      <main className={["flex flex-col items-center px-6", "min-h-[786px] pt-[50px]", !isGuest ? "min-h-[800px] pt-[82px]" : ""].join(" ")}>
+      <main className={["flex flex-col items-center px-6", isGuest ? "min-h-[786px] pt-[50px]" : "min-h-[800px] pt-[82px]"].join(" ")}>
         {/* Ilustrasi */}
         <ServerErrorIllustration />
 
@@ -296,12 +365,22 @@ export function ServerErrorStatusPage({ audience }: { audience: Audience }) {
         {/* Actions */}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-[27px]">
           {/* Reload */}
-          <a
-            href={retryHref}
-            className="inline-flex h-[45px] w-[108px] items-center justify-center rounded-lg border-[3px] border-[#2370AF] bg-[#277BC0] px-4 font-sans text-xs font-semibold text-white no-underline shadow-[0_6px_0_#2370AF] transition-transform hover:-translate-y-0.5"
-          >
-            Muat Ulang
-          </a>
+          {onRetry ? (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex h-[45px] w-[108px] items-center justify-center rounded-lg border-[3px] border-[#2370AF] bg-[#277BC0] px-4 font-sans text-xs font-semibold text-white shadow-[0_6px_0_#2370AF] transition-transform hover:-translate-y-0.5 cursor-pointer"
+            >
+              Muat Ulang
+            </button>
+          ) : (
+            <a
+              href={retryHref}
+              className="inline-flex h-[45px] w-[108px] items-center justify-center rounded-lg border-[3px] border-[#2370AF] bg-[#277BC0] px-4 font-sans text-xs font-semibold text-white no-underline shadow-[0_6px_0_#2370AF] transition-transform hover:-translate-y-0.5"
+            >
+              Muat Ulang
+            </a>
+          )}
 
           {/* Back */}
           <Link

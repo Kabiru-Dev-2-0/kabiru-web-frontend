@@ -29,6 +29,24 @@ export interface ModuleData {
   illustrationIcon?: string;
 }
 
+export interface DashboardResponse {
+  id: string;
+  subjectId: string;
+  subjectName: string;
+  number: number;
+  title: string;
+  description: string;
+  coverAsset: string | null; 
+  status: "published" | "draft" | "archived";
+  publishedMaterialCount: number;
+  progress: Progress
+}
+
+interface Progress {
+  finished: number; 
+  total: number;
+}
+
 /**
  * Tipe pendukung kompatibilitas ke belakang untuk ModuleHead
  */

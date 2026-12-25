@@ -2,6 +2,7 @@
 
 import { Triangle } from "lucide-react";
 import { LeaderboardUser } from "@/types/peringkat";
+import { DEFAULT_AVATAR } from "@/lib/peringkat/constant";
 
 interface Props {
   item: LeaderboardUser;
@@ -24,7 +25,7 @@ export function LeaderboardRow({ item }: Props) {
   const expLabelClass = item.isCurrentUser ? "text-[#3674B5] opacity-60" : "text-[#D4D4D8]";
 
   // Card opacity
-  const cardOpacity = !item.isCurrentUser && item.rank > 6 ? (item.rank === 7 ? 0.7 : item.rank === 8 ? 0.5 : 0.3) : 1;
+  const cardOpacity = !item.isCurrentUser && item.position > 6 ? (item.position === 7 ? 0.7 : item.position === 8 ? 0.5 : 0.3) : 1;
 
   // Trend icon
   const trendColor = item.trend === "up" ? "text-success-default" : item.trend === "down" ? "text-error-default" : "";
@@ -36,17 +37,17 @@ export function LeaderboardRow({ item }: Props) {
     <div className={["w-full flex items-center justify-between py-2 pl-2 pr-5 rounded-lg transition-all", stickyClass, isCurrentUserCardClass].join(" ")} style={{ opacity: cardOpacity }}>
       {/* Ranking Badge dan User Info */}
       <div className="flex items-center gap-4">
-        <span className={["w-7 h-7 flex shrink-0 items-center justify-center", "text-xs font-bold rounded-full text-center", rankBadgeClass].join(" ")}>{item.rank}</span>
+        <span className={["w-7 h-7 flex shrink-0 items-center justify-center", "text-xs font-bold rounded-full text-center", rankBadgeClass].join(" ")}>{item.position}</span>
 
-        <img src={item.avatar} alt={item.username} className="w-10 h-10 rounded-full object-cover border border-slate-200" />
+        <img src={item.avatarUrl ?? DEFAULT_AVATAR} alt={item.fullName} className="w-10 h-10 rounded-full object-cover border border-slate-200" />
 
-        <span className={`text-sm font-semibold ${nameTextClass}`}>{item.username}</span>
+        <span className={`text-sm font-semibold ${nameTextClass}`}>{item.fullName}</span>
       </div>
 
       {/* EXP dan Trend */}
       <div className="flex items-center gap-4">
         <span className={`text-display-4 font-extrabold ${expValueClass}`}>
-          {item.exp} <span className={`text-display-4 font-normal  ${expLabelClass}`}>EXP</span>
+          {item.totalExp} <span className={`text-display-4 font-normal  ${expLabelClass}`}>EXP</span>
         </span>
 
         {/* Ranking Trend */}
