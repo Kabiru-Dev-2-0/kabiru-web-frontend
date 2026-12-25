@@ -5,7 +5,6 @@ import { Flag, Paintbrush, Settings, Star } from "lucide-react";
 import { TantanganMissionType, TantanganStage, TantanganStageKey } from "@/types/tantangan";
 import MissionCard from "./MissionCard";
 import StageTabs from "./StageTabs";
-import { Card } from "../ui/Card";
 
 interface TantanganBoardProps {
   stages: TantanganStage[];
@@ -21,30 +20,45 @@ const MISSION_ICONS: Record<TantanganMissionType, ReactNode> = {
 
 export default function TantanganBoard({ stages, initialStage }: TantanganBoardProps) {
   const [activeKey, setActiveKey] = useState<TantanganStageKey>(initialStage);
+  const [claimedIds, setClaimedIds] = useState<Set<string>>(() => new Set());
   const activeStage = stages.find((s) => s.key === activeKey) ?? stages[0];
 
+  if (!activeStage) {
+    return null;
+  }
+
   const handleClaim = (missionId: string) => {
-    console.log("Klaim misi:", missionId);
+    setClaimedIds((previous) => {
+      const next = new Set(previous);
+      next.add(missionId);
+      return next;
+    });
   };
 
   return (
     <div className="flex flex-col gap-4 rounded-2xl shadow-sm border bg-white p-5">
-      <StageTabs tabs={stages.map(({ key, label }) => ({ key, label }))} activeKey={activeKey} onChange={setActiveKey} />
+      <StageTabs tabs={stages.map(({ key, label }) => ({ key, label }))} activeKey={activeStage.key} onChange={setActiveKey} />
 
       <div className="mt-2 flex flex-col gap-5">
-        {activeStage.missions.map((mission) => (
-          <MissionCard
-            key={mission.id}
-            icon={MISSION_ICONS[mission.type]}
-            title={mission.title}
-            progress={mission.progress}
-            total={mission.total}
-            expReward={mission.expReward}
-            isClaimed={mission.isClaimed}
-            isDisabled={!activeStage.isUnlocked}
-            onClaim={() => handleClaim(mission.id)}
-          />
-        ))}
+        {activeStage.missions.length === 0 ? (
+          <p role="status" className="py-8 text-center text-sm text-text-paragraph-75">
+            Belum ada tantangan pada tahap ini.
+          </p>
+        ) : (
+          activeStage.missions.map((mission) => (
+            <MissionCard
+              key={mission.id}
+              icon={MISSION_ICONS[mission.type]}
+              title={mission.title}
+              progress={mission.progress}
+              total={mission.total}
+              expReward={mission.expReward}
+              isClaimed={mission.isClaimed || claimedIds.has(mission.id)}
+              isDisabled={!activeStage.isUnlocked}
+              onClaim={() => handleClaim(mission.id)}
+            />
+          ))
+        )}
       </div>
     </div>
   );
