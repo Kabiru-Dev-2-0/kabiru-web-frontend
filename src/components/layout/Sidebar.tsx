@@ -33,6 +33,11 @@ const mainMenus = [
     icon: "/icons/tantangan.svg",
   },
   {
+    label: "Side Quest",
+    href: "/side-quest",
+    icon: "/icons/trophy.svg",
+  },
+  {
     label: "Papan Peringkat",
     href: "/peringkat",
     icon: "/icons/papan-peringkat.svg",

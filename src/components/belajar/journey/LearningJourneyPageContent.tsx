@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { useRouter } from "next/navigation";
 
 import LoadStatus from "@/components/eksplorasi/LoadStatus";
 import { useProfile } from "@/components/auth/LearnerAuthGuard";
@@ -15,6 +16,7 @@ interface LearningJourneyPageContentProps {
 }
 
 export default function LearningJourneyPageContent({ topicId }: LearningJourneyPageContentProps) {
+  const router = useRouter();
   const { educationLevel } = useProfile();
   const load = useCallback(
     async (signal: AbortSignal) => {
@@ -66,5 +68,13 @@ export default function LearningJourneyPageContent({ topicId }: LearningJourneyP
         : [],
   };
 
-  return <LearningJourneyContent key={topicId} data={journeyData} />;
+  return (
+    <LearningJourneyContent
+      key={topicId}
+      data={journeyData}
+      onNodeClick={(lessonId) => {
+        router.push(`/belajar/${encodeURIComponent(topicId)}/quiz/${encodeURIComponent(String(lessonId))}`);
+      }}
+    />
+  );
 }
